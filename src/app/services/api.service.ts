@@ -106,12 +106,14 @@ export class ApiService {
 
   }
 
-  private headerInit(): HttpHeaders {
+  private headerInit(authToken?: string | null): HttpHeaders {
     let headers: any = new HttpHeaders();
-    if (window.localStorage.getItem(this.constant.TOKEN) != null) {
+    const token =
+      authToken ?? window.localStorage.getItem(this.constant.TOKEN);
+    if (token != null) {
       headers = headers.append(
         'Authorization',
-        'Bearer ' + window.localStorage.getItem(this.constant.TOKEN),
+        'Bearer ' + token,
       );
     }
     return headers;
@@ -135,11 +137,13 @@ export class ApiService {
     log: Boolean,
     passHeaderToken: Boolean,
     isFile: Boolean = false,
+    authToken?: string | null,
   ): Observable<any> {
     this.showLoader(showLoading);
 
-    let headers: any;
-    passHeaderToken ? (headers = this.headerInit()) : (headers = this.headerInit());
+    const headers = passHeaderToken
+      ? this.headerInit(authToken)
+      : new HttpHeaders();
     log ? this.logging(requestUrl, requestType) : null;
 
     if (isFile) {
@@ -150,12 +154,11 @@ export class ApiService {
           }),
           map((res: any): any => {
             this.dismissLoader();
-            if (res.status == 403) {
-              this.callSessionTimeOutComponent();
-            }
             return res;
           }),
-          catchError(this.handleError('error432432', [])),
+          catchError(
+            this.handleError('error432432', [], headers.has('Authorization')),
+          ),
         );
       } else if (requestType == 'POST') {
         return this.http
@@ -166,13 +169,11 @@ export class ApiService {
             }),
             map((res: any): any => {
               this.dismissLoader();
-              if (res.status == 403) {
-                this.callSessionTimeOutComponent();
-              }
-
               return res;
             }),
-            catchError(this.handleError('error432432', [])),
+            catchError(
+              this.handleError('error432432', [], headers.has('Authorization')),
+            ),
           );
       }
     }
@@ -212,8 +213,7 @@ export class ApiService {
   ): Observable<any> {
     this.showLoader(showLoading);
 
-    let headers: any;
-    passHeaderToken ? (headers = this.headerInit()) : (headers = this.headerInit());
+    const headers = passHeaderToken ? this.headerInit() : new HttpHeaders();
     log ? this.logging(requestUrl, requestType) : null;
 
     if (isFile) {
@@ -224,12 +224,11 @@ export class ApiService {
           }),
           map((res: any): any => {
             this.dismissLoader();
-            if (res.status == 403) {
-              this.callSessionTimeOutComponent();
-            }
             return res;
           }),
-          catchError(this.handleError('error432432', [])),
+          catchError(
+            this.handleError('error432432', [], headers.has('Authorization')),
+          ),
         );
       } else if (requestType == 'POST') {
         return this.http
@@ -240,13 +239,11 @@ export class ApiService {
             }),
             map((res: any): any => {
               this.dismissLoader();
-              if (res.status == 403) {
-                this.callSessionTimeOutComponent();
-              }
-
               return res;
             }),
-            catchError(this.handleError('error432432', [])),
+            catchError(
+              this.handleError('error432432', [], headers.has('Authorization')),
+            ),
           );
       }
     }
@@ -291,12 +288,9 @@ export class ApiService {
       }),
       map((res: any): any => {
         this.dismissLoader();
-        if (res.status == 403) {
-          this.callSessionTimeOutComponent();
-        }
         return res;
       }),
-      catchError(this.handleError('error', [])),
+      catchError(this.handleError('error', [], headers.has('Authorization'))),
     );
   }
 
@@ -312,12 +306,9 @@ export class ApiService {
         }),
         map((res: any): any => {
           this.dismissLoader();
-          if (res.status == 403) {
-            this.callSessionTimeOutComponent();
-          }
           return res;
         }),
-        catchError(this.handleError('error', [])),
+        catchError(this.handleError('error', [], headers.has('Authorization'))),
       );
   }
 
@@ -333,12 +324,9 @@ export class ApiService {
         }),
         map((res: any): any => {
           this.dismissLoader();
-          if (res.status == 403) {
-            this.callSessionTimeOutComponent();
-          }
           return res;
         }),
-        catchError(this.handleError('error', [])),
+        catchError(this.handleError('error', [], headers.has('Authorization'))),
       );
   }
 
@@ -349,27 +337,32 @@ export class ApiService {
       }),
       map((res: any): any => {
         this.dismissLoader();
-        if (res.status == 403) {
-          this.callSessionTimeOutComponent();
-        }
         return res;
       }),
-      catchError(this.handleError('error', [])),
+      catchError(this.handleError('error', [], headers.has('Authorization'))),
     );
   }
 
-  private handleError<T>(_operation = 'operation', _result?: T): (error: any) => Observable<T> {
+  private handleError<T>(
+    _operation = 'operation',
+    _result?: T,
+    authenticatedRequest = false,
+  ): (error: any) => Observable<T> {
     return (error: any): Observable<T> => {
       if (error.status == 0) {
         // Handle the network error
         console.log('Network error: No internet connection or server unreachable');
       }
-      if (error.status == 401) {
+      const authenticationFailure =
+        error.status === 401 ||
+        (error.status === 403 &&
+          error.error?.code === 'AUTHENTICATION_REQUIRED');
+      if (authenticationFailure) {
         localStorage.clear();
+        if (authenticatedRequest) {
+          this.callSessionTimeOutComponent();
+        }
         this.router.navigate(['user/login']);
-      }
-      if (error.status == 403) {
-        this.callSessionTimeOutComponent();
       }
       this.dismissLoader();
       return throwError(() => error);

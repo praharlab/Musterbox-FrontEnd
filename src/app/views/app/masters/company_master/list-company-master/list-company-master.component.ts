@@ -1,5 +1,5 @@
 import { Component, ViewChild, OnInit, ChangeDetectionStrategy } from '@angular/core';
-import { NavigationStart, Router } from '@angular/router';
+import { ActivatedRoute, NavigationStart, Router } from '@angular/router';
 import { ColumnMode, DatatableComponent, SelectionType } from '@swimlane/ngx-datatable';
 import { ApiService } from 'src/app/services/api.service';
 import { ConstantService } from 'src/app/services/constant.service';
@@ -81,12 +81,15 @@ export class ListCompanyMasterComponent implements OnInit {
   formValue: any;
   searchValue: any;
   currentPage: number = 1;
+  subscriptionMode = false;
+  companyMasterRoute = '/masters/company_master';
 
   constructor(
     private spinner: NgxUiLoaderService,
     private api: ApiService,
     private constant: ConstantService,
     private router: Router,
+    private activatedRoute: ActivatedRoute,
     private notifications: AppNotificationService,
     private formValueStorageService: FormValueStorageService,
   ) {
@@ -95,6 +98,7 @@ export class ListCompanyMasterComponent implements OnInit {
         const protectedRoutes = [
           '/app/masters/company_master/view_company_master',
           '/app/masters/company_master/edit_company_master',
+          '/app/company-onboarding',
           '/app/superadminmenus/company_subscription',
           '/app/superadminmenus/company_subscription/add_company_subscription',
           '/app/superadminmenus/company_subscription/edit_company_subscription',
@@ -145,6 +149,12 @@ export class ListCompanyMasterComponent implements OnInit {
 
     this.usertype = localStorage.getItem('usertype');
     this.company_id = localStorage.getItem('company_id');
+    if (Number(this.usertype) === 2) {
+      this.companyMasterRoute = '/company-onboarding';
+    }
+    this.subscriptionMode =
+      this.activatedRoute.snapshot.queryParamMap.get('mode') === 'subscriptions' ||
+      this.activatedRoute.parent?.snapshot.routeConfig?.path === 'company-subscriptions';
 
     if (this.usertype == 2) {
       this.selected.push('Status');
@@ -235,9 +245,9 @@ export class ListCompanyMasterComponent implements OnInit {
         });
     } else {
       this.permissioncreate = [1];
-      this.permissionedit = [1];
       this.permissionview = [1];
-      this.permissiondelete = [1];
+      this.permissionedit = this.usertype == 2 ? [] : [1];
+      this.permissiondelete = this.usertype == 2 ? [] : [1];
     }
   }
 
@@ -288,7 +298,9 @@ export class ListCompanyMasterComponent implements OnInit {
   }
 
   showAddNewModal() {
-    this.router.navigate([this.adminRoot + '/masters/company_master/add_company_master']);
+    this.router.navigate([
+      this.adminRoot + this.companyMasterRoute + '/add_company_master',
+    ]);
   }
 
   alertConfirmation(id: any) {
@@ -483,7 +495,7 @@ export class ListCompanyMasterComponent implements OnInit {
     this.formValueStorageService.navigate(
       'ListCompanyMasterComponent',
       this.body,
-      '/masters/company_master/view_company_master',
+      this.companyMasterRoute + '/view_company_master',
       rowData.companyMasterID,
     );
   }
@@ -492,7 +504,7 @@ export class ListCompanyMasterComponent implements OnInit {
     this.formValueStorageService.navigate(
       'ListCompanyMasterComponent',
       this.body,
-      '/masters/company_master/edit_company_master',
+      this.companyMasterRoute + '/edit_company_master',
       rowData.companyMasterID,
     );
   }

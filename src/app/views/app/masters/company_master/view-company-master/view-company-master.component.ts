@@ -19,6 +19,7 @@ export class ViewCompanyMasterComponent implements OnInit {
   statename: any;
   countryname: any;
   apiURL = environment.apiUrl;
+  companyMasterRoute = '/masters/company_master';
   adminRoot = environment.adminRoot;
 
   mediumDateFormat = environment.mediumDateFormat;
@@ -33,6 +34,10 @@ export class ViewCompanyMasterComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
+    if (Number(localStorage.getItem('usertype')) === 2) {
+      this.companyMasterRoute = '/company-onboarding';
+    }
+
     this.formValue = this.formValueStorageService.getData();
     this.view_Company();
   }

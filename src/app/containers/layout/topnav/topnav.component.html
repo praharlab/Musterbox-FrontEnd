@@ -290,8 +290,11 @@ attribute: inline styles outrank the theme, so the old hardcoded #fff /
       </svg>
     </button>
 
-    <!-- Company Logo / Name (dynamic from backend) -->
-    @if (companydata) {
+    @if (usertype === 2) {
+      <a class="navbar-brand-modern" routerLink="/app/superadminmenus/superAdminMenu">
+        <span class="brand-name">Platform Admin</span>
+      </a>
+    } @else if (companydata) {
       <a class="navbar-brand-modern" [routerLink]="'/app/dashboards/analytics'">
         @if (imgshow) {
           <img src="{{ apiURL }}uploads/company/logo/{{ companyLogoService.getCompanyLogo() }}"
@@ -305,23 +308,27 @@ attribute: inline styles outrank the theme, so the old hardcoded #fff /
   </div>
 
   <!-- Center: Search Bar -->
-  <div class="topnav-center d-none d-md-flex">
-    <app-search-bar></app-search-bar>
-  </div>
+  @if (usertype !== 2) {
+    <div class="topnav-center d-none d-md-flex">
+      <app-search-bar></app-search-bar>
+    </div>
+  }
 
   <!-- Right: Action Icons + User -->
   <div class="topnav-right">
 
-    <!-- User Request Box -->
-    <app-user-request-box></app-user-request-box>
+    @if (usertype !== 2) {
+      <!-- User Request Box -->
+      <app-user-request-box></app-user-request-box>
 
-    <!-- Notifications -->
-    <button class="nav-icon-btn" (click)="onClick()" tooltip="Notifications" placement="bottom">
-      <i class="simple-icon-bell"></i>
-      @if (notificationcount > 0) {
-        <span class="badge-dot">{{ notificationcount }}</span>
-      }
-    </button>
+      <!-- Notifications -->
+      <button class="nav-icon-btn" (click)="onClick()" tooltip="Notifications" placement="bottom">
+        <i class="simple-icon-bell"></i>
+        @if (notificationcount > 0) {
+          <span class="badge-dot">{{ notificationcount }}</span>
+        }
+      </button>
+    }
 
     <!-- Dark Mode Toggle -->
     <div class="dark-toggle-wrap d-none d-md-flex">
@@ -358,30 +365,10 @@ attribute: inline styles outrank the theme, so the old hardcoded #fff /
     <!-- User Dropdown -->
     <div class="user d-inline-block" dropdown>
       <button class="user-btn-modern p-0" type="button" dropdownToggle>
-        @if (imgshow1) {
-          <img class="user-avatar-img" src="{{ apiURL }}uploads/user/photo/{{ userdata.photo }}"
-            alt="Profile" />
-        }
-        @if (!imgshow1) {
-          <span>
-            @if (userdata.firstName && userdata.lastName) {
-              <app-profile-pic [firstName]="userdata.firstName"
-                [lastName]="userdata.lastName">
-              </app-profile-pic>
-            }
-          </span>
-        }
-        <span class="user-name-text d-none d-md-block">{{ displayName }}</span>
-        <i class="simple-icon-arrow-down chevron-icon d-none d-md-block"></i>
-      </button>
-
-      <div class="dropdown-menu dropdown-menu-right user-dropdown-modern" *dropdownMenu role="menu">
-        <!-- Header -->
-        <a class="user-header" routerLink="/app/me"
-          style="text-decoration:none; display:flex; flex-direction:column; align-items:center; gap:8px; padding: 12px 8px 14px;">
+        @if (usertype !== 2) {
           @if (imgshow1) {
-            <img class="avatar-large" src="{{ apiURL }}uploads/user/photo/{{ userdata.photo }}"
-              alt="Profile" style="width:52px;height:52px;border-radius:50%;object-fit:cover;border:3px solid var(--m-border-subtle);" />
+            <img class="user-avatar-img" src="{{ apiURL }}uploads/user/photo/{{ userdata.photo }}"
+              alt="Profile" />
           }
           @if (!imgshow1) {
             <span>
@@ -392,21 +379,47 @@ attribute: inline styles outrank the theme, so the old hardcoded #fff /
               }
             </span>
           }
-          <span style="font-size:0.85rem;font-weight:700;color:var(--m-text);font-family:'Inter',sans-serif;">
-            Hi, {{ userdata.displayName }}
-          </span>
-        </a>
+        }
+        <span class="user-name-text d-none d-md-block">
+          {{ usertype === 2 ? 'Platform Admin' : displayName }}
+        </span>
+        <i class="simple-icon-arrow-down chevron-icon d-none d-md-block"></i>
+      </button>
 
-        <li class="divider dropdown-divider"></li>
+      <div class="dropdown-menu dropdown-menu-right user-dropdown-modern" *dropdownMenu role="menu">
+        @if (usertype !== 2) {
+          <!-- Header -->
+          <a class="user-header" routerLink="/app/me"
+            style="text-decoration:none; display:flex; flex-direction:column; align-items:center; gap:8px; padding: 12px 8px 14px;">
+            @if (imgshow1) {
+              <img class="avatar-large" src="{{ apiURL }}uploads/user/photo/{{ userdata.photo }}"
+                alt="Profile" style="width:52px;height:52px;border-radius:50%;object-fit:cover;border:3px solid var(--m-border-subtle);" />
+            }
+            @if (!imgshow1) {
+              <span>
+                @if (userdata.firstName && userdata.lastName) {
+                  <app-profile-pic [firstName]="userdata.firstName"
+                    [lastName]="userdata.lastName">
+                  </app-profile-pic>
+                }
+              </span>
+            }
+            <span style="font-size:0.85rem;font-weight:700;color:var(--m-text);font-family:'Inter',sans-serif;">
+              Hi, {{ userdata.displayName }}
+            </span>
+          </a>
 
-        <a class="dropdown-item-modern" routerLink="/app/me">
-          <i class="simple-icon-user"></i> My Profile
-        </a>
-        <a class="dropdown-item-modern" routerLink="/app/changepassword">
-          <i class="simple-icon-lock"></i> Change Password
-        </a>
+          <li class="divider dropdown-divider"></li>
 
-        <li class="divider dropdown-divider"></li>
+          <a class="dropdown-item-modern" routerLink="/app/me">
+            <i class="simple-icon-user"></i> My Profile
+          </a>
+          <a class="dropdown-item-modern" routerLink="/app/changepassword">
+            <i class="simple-icon-lock"></i> Change Password
+          </a>
+
+          <li class="divider dropdown-divider"></li>
+        }
 
         <a class="dropdown-item-modern danger-item" (click)="onSignOut()">
           <i class="simple-icon-logout"></i> Sign Out
@@ -416,4 +429,6 @@ attribute: inline styles outrank the theme, so the old hardcoded #fff /
   </div>
 </nav>
 
-<app-pop-up-menu></app-pop-up-menu>
+@if (usertype !== 2) {
+  <app-pop-up-menu></app-pop-up-menu>
+}

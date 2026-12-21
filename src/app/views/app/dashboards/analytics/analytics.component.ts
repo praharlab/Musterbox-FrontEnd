@@ -42,6 +42,10 @@ export class AnalyticsComponent implements OnInit{
   }
 
   checkpermission() {
+    if (Number(localStorage.getItem('usertype')) === 2) {
+      return;
+    }
+
     this.spinner.start();
     let body = {
       userMasterID: localStorage.getItem('id'),

@@ -44,6 +44,11 @@ export class PunchInTodayComponent implements OnInit {
   }
 
   getPunchInCount() {
+    if (Number(localStorage.getItem('usertype')) === 2) {
+      this.showloader = false;
+      return;
+    }
+
     // this.spinner.start();
     this.loaderstatus = ! this.loaderstatus
     const filterData = {

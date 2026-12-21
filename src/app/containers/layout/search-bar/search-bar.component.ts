@@ -32,6 +32,10 @@ export class SearchBarComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
+    if (Number(localStorage.getItem('usertype')) === 2) {
+      return;
+    }
+
     this.getSearchData();
   }
 

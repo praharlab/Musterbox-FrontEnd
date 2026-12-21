@@ -427,7 +427,7 @@ export class ConstantService {
   EXPORTEMPLOYEEASSET = 'assignasset/v1/generateDemoExcel';
 
   //common
-  commonview = 'common/v1/getview';
+  GETMONTHNAMELIST = 'view/v1/getMonthNameList';
 
   //function
   commonfun = 'function/v1';

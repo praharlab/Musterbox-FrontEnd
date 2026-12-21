@@ -42,10 +42,33 @@ export class ResetpasswordComponent implements OnInit {
       };
 
       if (this.resetForm.value.newPassword == this.resetForm.value.confPassword) {
-        this.api.callApi(this.constant.RESETPASSWORD, body, 'POST', true, false, false).subscribe(
+        const resetToken = sessionStorage.getItem('resetToken');
+        if (!resetToken) {
+          this.notifications.create(
+            'Error',
+            'Your password reset session has expired. Please log in again.',
+            NotificationType.Error,
+            { theClass: 'outline primary', timeOut: 3000, showProgressBar: false },
+          );
+          this.buttonDisabled = false;
+          this.buttonState = '';
+          return;
+        }
+
+        this.api.callApi(
+          this.constant.RESETPASSWORD,
+          body,
+          'POST',
+          true,
+          false,
+          true,
+          false,
+          resetToken,
+        ).subscribe(
           (res: any) => {
             if (res.status == 200) {
               localStorage.clear();
+              sessionStorage.removeItem('resetToken');
               this.notifications.create('Done', res.message, NotificationType.Bare, {
                 theClass: 'outline primary',
                 timeOut: 2000,

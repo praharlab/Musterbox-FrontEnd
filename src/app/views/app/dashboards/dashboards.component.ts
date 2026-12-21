@@ -26,13 +26,17 @@ export class DashboardsComponent {
   ngOnInit(): void {
     this.usertype = +localStorage.getItem('usertype');
 
-    // Only usertype 2 and 3 have content on the `default` board; every other
-    // role renders an empty page there. Analytics is their actual home, so
-    // send them straight on. This used to sit behind a 500ms setTimeout, which
-    // meant those users watched a blank dashboard while it elapsed - and stayed
-    // there for good if the timer was missed. replaceUrl keeps Back from
-    // bouncing them into the empty board again.
-    if (this.usertype !== 2 && this.usertype !== 3) {
+    if (this.usertype === 2) {
+      this.router.navigate(
+        [`${this.adminRoot}/superadminmenus/superAdminMenu`],
+        { replaceUrl: true },
+      );
+      return;
+    }
+
+    // Company Admin uses the default board; other company roles use analytics.
+    // replaceUrl prevents Back from returning to the empty default board.
+    if (this.usertype !== 3) {
       const url = this.router.url;
       if (url.endsWith('/dashboards') || url.includes('/dashboards/default')) {
         this.router.navigate([`${this.adminRoot}/dashboards/analytics`], { replaceUrl: true });

@@ -4,7 +4,6 @@ import { AppNotificationService, NotificationType } from 'src/app/services/app-n
 import { ActivatedRoute, Router } from '@angular/router';
 import { ApiService } from 'src/app/services/api.service';
 import { ConstantService } from 'src/app/services/constant.service';
-import { HttpClient } from '@angular/common/http';
 import { NgxUiLoaderService } from 'ngx-ui-loader';
 import { environment } from 'src/environments/environment';
 import { NgxSignaturePadComponent } from 'src/app/components/signature-pad/ngx-signature-pad.module';
@@ -34,24 +33,29 @@ export class PreboardingformComponent implements OnInit {
   tempLabel: any;
   showForm1: boolean = false;
   allBranch: any;
+  postingBranchID: number | null = null;
+  postingDesignationID: number | null = null;
   apiURL = environment.apiUrl;
   sign: { preboardingFormCustomizeID: any; value: string };
   showCountryCodeSelected: boolean = labelUtils.showCountryCodeSelected
   selectedCountryCode: any = null
+  linkError = '';
+  private secretKey: string | null = null;
+  private jobApplicationID: number | null = null;
+  private readonly invalidLinkMessage =
+    'This preboarding link is invalid, expired, or not associated with this application. Please contact the recruiter for a new link.';
   constructor(
     private spinner: NgxUiLoaderService,
     private router: Router,
     private notifications: AppNotificationService,
     private api: ApiService,
     private constant: ConstantService,
-    private http: HttpClient,
     public activatedRoute: ActivatedRoute,
   ) { }
   @ViewChild('addpreboarding') addpreboarding: NgForm;
   values: any = [];
   mytime: Date = new Date();
   valueshow: boolean;
-  ipAddress: any;
   isdisabled = false;
   field: any = [];
   allcustomer: any;
@@ -70,25 +74,71 @@ export class PreboardingformComponent implements OnInit {
 
   
   ngOnInit(): void {
+    const secretKey = this.activatedRoute.snapshot.paramMap.get('id');
+    const jobApplicationID = this.activatedRoute.snapshot.queryParamMap.get('jobApplicationID');
+    const parsedJobApplicationID = Number(jobApplicationID);
+    if (
+      !secretKey ||
+      !jobApplicationID ||
+      !/^[1-9]\d*$/.test(jobApplicationID) ||
+      !Number.isSafeInteger(parsedJobApplicationID) ||
+      parsedJobApplicationID < 1
+    ) {
+      this.showInvalidLink();
+      return;
+    }
+
+    this.secretKey = secretKey;
+    this.jobApplicationID = parsedJobApplicationID;
     this.getcustomizefield();
-    this.getIPAddress();
-    this.getallcountry()
     if (this.showCountryCodeSelected) {
       this.selectedCountryCode = 103 //Default Selected India for SalaryPatra
     }
   }
   getcustomizefield() {
-    const body = {
-      preboardingMasterID: this.activatedRoute.snapshot.params.id,
-    };
+    if (!this.secretKey || !this.jobApplicationID) {
+      this.showInvalidLink();
+      return;
+    }
     this.spinner.start();
     this.api
-      .callApi(this.constant.GETPREBOARDINGCUSTOMIZEBYCOMPANYID, body, 'POST', true, false, true)
+      .callApi(
+        this.constant.GETPREBOARDINGCUSTOMIZEBYSECRECTKEY,
+        {
+          secretKey: this.secretKey,
+          jobApplicationID: this.jobApplicationID,
+        },
+        'POST',
+        true,
+        false,
+        true,
+      )
       .subscribe((res: any) => {
-        if (res.status == 200) {
+        const branch = Array.isArray(res?.branch) && res.branch.length === 1
+          ? res.branch[0]
+          : null;
+        const designation =
+          Array.isArray(res?.designation) && res.designation.length === 1
+            ? res.designation[0]
+            : null;
+        const branchID = Number(branch?.branchMasterID);
+        const designationID = Number(designation?.designationId);
+        if (
+          res?.status === 200 &&
+          Array.isArray(res.data) &&
+          branch &&
+          designation &&
+          Number.isSafeInteger(branchID) &&
+          branchID > 0 &&
+          Number.isSafeInteger(designationID) &&
+          designationID > 0 &&
+          res.companyData &&
+          Number.isInteger(Number(res.companyData?.companyMasterID)) &&
+          Number(res.companyData.companyMasterID) > 0
+        ) {
           this.showForm1 = true;
           this.field = res.data;
-          this.companyData = res.companyData
+          this.companyData = res.companyData;
           if (res.companyData.companyLogo) {
             this.validateCompanyLogo(res.companyData.companyLogo)
           }
@@ -103,16 +153,6 @@ export class PreboardingformComponent implements OnInit {
                   fieldLabel: ' ',
                   inputType: 'title',
                   isRequired: '',
-                  companyMasterID: 3,
-                  createBy: '1486',
-                  createByIp: '43.241.144.255',
-                  createdAt: '2023-02-25T07:20:35.801Z',
-                  mousehovermessage: '',
-                  preboardingFormCustomizeID: 216,
-                  status: 1,
-                  updateBy: null,
-                  updateByIp: null,
-                  updatedAt: '2023-02-25T07:20:35.801Z',
                 };
                 this.fields1.push(this.field[i]);
                 this.fields1.push(this.temp);
@@ -121,31 +161,11 @@ export class PreboardingformComponent implements OnInit {
                   fieldLabel: ' ',
                   inputType: 'title',
                   isRequired: '',
-                  companyMasterID: 3,
-                  createBy: '1486',
-                  createByIp: '43.241.144.255',
-                  createdAt: '2023-02-25T07:20:35.801Z',
-                  mousehovermessage: '',
-                  preboardingFormCustomizeID: 216,
-                  status: 1,
-                  updateBy: null,
-                  updateByIp: null,
-                  updatedAt: '2023-02-25T07:20:35.801Z',
                 };
                 this.temp1 = {
                   fieldLabel: ' ',
                   inputType: 'title',
                   isRequired: '',
-                  companyMasterID: 3,
-                  createBy: '1486',
-                  createByIp: '43.241.144.255',
-                  createdAt: '2023-02-25T07:20:35.801Z',
-                  mousehovermessage: '',
-                  preboardingFormCustomizeID: 216,
-                  status: 1,
-                  updateBy: null,
-                  updateByIp: null,
-                  updatedAt: '2023-02-25T07:20:35.801Z',
                 };
                 this.fields1.push(this.temp);
                 this.fields1.push(this.field[i]);
@@ -157,9 +177,16 @@ export class PreboardingformComponent implements OnInit {
           }
           this.alldesignation = res.designation;
           this.allBranch = res.branch;
+          this.postingDesignationID = designationID;
+          this.postingBranchID = branchID;
           this.company1 = res.companyData;
           this.spinner.stop();
+          this.getallcountry();
+        } else {
+          this.showInvalidLink();
         }
+      }, () => {
+        this.showInvalidLink();
       });
   }
   getallcountry() {
@@ -190,6 +217,15 @@ export class PreboardingformComponent implements OnInit {
 
   onSubmit() {
 
+    if (
+      !this.secretKey ||
+      !this.jobApplicationID ||
+      !this.postingBranchID ||
+      !this.postingDesignationID
+    ) {
+      this.showInvalidLink();
+      return;
+    }
 
     if (!this.addpreboarding.valid) {
       return;
@@ -285,32 +321,28 @@ export class PreboardingformComponent implements OnInit {
 
     let finalBody = customfieldvalue.map((item) => ({
       preboardingFormCustomizeID: item.preboardingFormCustomizeID,
-      inputType: item.fieldLabel,
       value: item.value,
-      createBy: localStorage.getItem('company_id'),
-      createByIp: this.ipAddress,
     }));
 
     let body = {
+      secretKey: this.secretKey,
+      jobApplicationID: this.jobApplicationID,
       firstName: this.addpreboarding.value.firstName,
       middleName: this.addpreboarding.value.middleName,
       lastName: this.addpreboarding.value.lastName,
       userNumber: this.addpreboarding.value.userNumber,
       dob: this.addpreboarding.value.dob,
-      designationID: this.addpreboarding.value.designationID,
-      branchMasterID: this.addpreboarding.value.branchMasterID,
+      designationID: this.postingDesignationID,
+      branchMasterID: this.postingBranchID,
       email: this.addpreboarding.value.email,
       address: this.addpreboarding.value.address,
       preboardingstatus: 'Screening',
       companyMasterID: this.company1.companyMasterID,
-      preboardingMasterID: this.activatedRoute.snapshot.params.id,
       nestedBody: finalBody,
-      createBy: localStorage.getItem('user_id'),
-      createByIp: this.ipAddress,
       userNumberCountryMasterID: this.addpreboarding.value.userNumberCountryMasterID
     };
 
-    this.api.callApi(this.constant.CREATEPREBOARDING, body, 'POST', true, true, true).subscribe(
+    this.api.callApi(this.constant.CREATEPREBOARDING, body, 'POST', true, false, true).subscribe(
       (res: any) => {
         if (res.status === 200) {
           this.notifications.create('Done', res.message, NotificationType.Bare, {
@@ -324,31 +356,42 @@ export class PreboardingformComponent implements OnInit {
             this.spinner.stop();
           }, 3000);
         } else {
-          this.notifications.create('Error', res.message, NotificationType.Bare, {
-            theClass: 'outline primary',
-            timeOut: 3000,
-            showProgressBar: false,
-          });
-          this.spinner.stop();
+          if (res.status === 401 || res.status === 403) {
+            this.showInvalidLink();
+          } else {
+            this.showSubmissionError();
+          }
         }
       },
       (err) => {
-        this.notifications.create('Error', err, NotificationType.Bare, {
-          theClass: 'outline primary',
-          timeOut: 3000,
-          showProgressBar: false,
-        });
-        this.spinner.stop();
+        if (err?.status === 401 || err?.status === 403) {
+          this.showInvalidLink();
+        } else {
+          this.showSubmissionError();
+        }
       },
     );
   }
 
+  private showInvalidLink(): void {
+    this.linkError = this.invalidLinkMessage;
+    this.showForm = false;
+    this.showForm1 = false;
+    this.spinner.stop();
+  }
 
-
-  getIPAddress() {
-    this.http.get('https://api.ipify.org/?format=json').subscribe((res: any) => {
-      this.ipAddress = res.ip;
-    });
+  private showSubmissionError(): void {
+    this.notifications.create(
+      'Error',
+      'Unable to submit the preboarding form. Please try again or contact the recruiter.',
+      NotificationType.Bare,
+      {
+        theClass: 'outline primary',
+        timeOut: 3000,
+        showProgressBar: false,
+      },
+    );
+    this.spinner.stop();
   }
 
   onSelectFile(event: any, id: any, fieldLabel: any) {

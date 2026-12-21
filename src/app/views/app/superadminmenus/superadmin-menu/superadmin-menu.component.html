@@ -2,12 +2,15 @@
   <ngx-ui-loader></ngx-ui-loader>
 </div>
 <div class="col-12">
-  <app-heading title="Super Admin Menu"></app-heading>
+  <app-heading title="Platform Provisioning Dashboard"></app-heading>
   <app-breadcrumb></app-breadcrumb>
   <div class="separator mb-5"></div>
 </div>
 @if (visible) {
   <div>
+    @if (errorMessage) {
+      <div class="alert alert-danger" role="alert">{{ errorMessage }}</div>
+    }
     <div class="row"></div>
     <!-- <h1 *ngIf="formdata.includes('VisitMain')">Visit</h1> -->
     <div class="row">

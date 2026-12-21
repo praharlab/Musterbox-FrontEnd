@@ -80,16 +80,19 @@ export class EditHrSalaryFieldsComponent implements OnInit {
     this.getsalaryfields();
     this.editsalaryfields();
     this.allparentform();
-    const vname = {
-      viewName: 'ms_view_monthnamelist',
-      where: '',
-    };
     //get MonthView
     this.api
-      .callApi(this.constant.commonview, vname, 'POST', true, true, true)
+      .callApi(
+        this.constant.GETMONTHNAMELIST,
+        {},
+        'GET',
+        true,
+        true,
+        true,
+      )
       .subscribe((res: any) => {
         if (res.status == 200) {
-          this.monthname = res.data;
+          this.monthname = res.data[0];
           this.monthname.push({
             month: 'All',
             number: 0,

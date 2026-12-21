@@ -37,6 +37,10 @@ export class ChatNotificationComponent implements OnInit {
   }
 
   checkPermission() {
+    if (Number(localStorage.getItem('usertype')) === 2) {
+      return;
+    }
+
     let body = {
       userMasterID: localStorage.getItem('id'),
     };

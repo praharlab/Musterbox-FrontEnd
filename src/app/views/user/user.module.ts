@@ -19,6 +19,7 @@ import { ResetpasswordComponent } from './resetpassword/resetpassword.component'
 import { NgxSignaturePadModule } from 'src/app/components/signature-pad/ngx-signature-pad.module';
 import { JobPostingDataComponent } from './job-posting-data/job-posting-data.component';
 import { ApplyJobComponent } from './apply-job/apply-job.component';
+import { PlatformBootstrapComponent } from './platform-bootstrap/platform-bootstrap.component';
 
 
 @NgModule({
@@ -34,6 +35,7 @@ import { ApplyJobComponent } from './apply-job/apply-job.component';
     ResetpasswordComponent,
     JobPostingDataComponent,
     ApplyJobComponent,
+    PlatformBootstrapComponent,
   ],
   imports: [
     CommonModule,

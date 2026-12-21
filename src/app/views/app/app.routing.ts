@@ -90,6 +90,20 @@ const routes: Routes = [
           import('./gatepasses/gatepasses.module').then((m) => m.GatepassesModule),
       },
       {
+        path: 'company-onboarding',
+        loadChildren: () =>
+          import('./masters/company_master/company-master.module').then(
+            (m) => m.CompanyMasterModule,
+          ),
+      },
+      {
+        path: 'company-subscriptions',
+        loadChildren: () =>
+          import('./masters/company_master/company-master.module').then(
+            (m) => m.CompanyMasterModule,
+          ),
+      },
+      {
         path: 'masters',
         loadChildren: () => import('./masters/masters.module').then((m) => m.MastersModule),
       },

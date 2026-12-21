@@ -19,6 +19,11 @@ export class AppComponent implements OnInit, OnDestroy {
   subscription: Subscription;
   formdata: any;
   loginUserId = localStorage.getItem('id');
+  private chatConnected = false;
+
+  get isPlatformSuperAdmin(): boolean {
+    return Number(localStorage.getItem('usertype')) === 2;
+  }
 
   constructor(
     private sidebarService: SidebarService,
@@ -29,10 +34,12 @@ export class AppComponent implements OnInit, OnDestroy {
     private api: ApiService,
     private constant: ConstantService,
   ) {
-    this.chatService.connect();
-    this.chatService.listSignIn(this.loginUserId);
-
-    this.chatNotificationCountService.chatBotShow();
+    if (Number(localStorage.getItem('usertype')) !== 2) {
+      this.chatService.connect();
+      this.chatService.listSignIn(this.loginUserId);
+      this.chatNotificationCountService.chatBotShow();
+      this.chatConnected = true;
+    }
 
   }
 
@@ -52,6 +59,11 @@ export class AppComponent implements OnInit, OnDestroy {
 
   checkPermission() {
     this.spinner.start('oninit');
+    if (Number(localStorage.getItem('usertype')) === 2) {
+      this.spinner.stop('oninit');
+      return;
+    }
+
     let body = {
       userMasterID: localStorage.getItem('id'),
     };
@@ -76,8 +88,10 @@ export class AppComponent implements OnInit, OnDestroy {
     // Disconnect to Socket.IO
     this.chatNotificationCountService.logout();
     this.chatNotificationCountService.chatBotHide();
-    this.chatService.listDisconnect();
-    this.chatService.disconnect();
+    if (this.chatConnected) {
+      this.chatService.listDisconnect();
+      this.chatService.disconnect();
+    }
     this.subscription.unsubscribe();
     sessionStorage.clear();
   }

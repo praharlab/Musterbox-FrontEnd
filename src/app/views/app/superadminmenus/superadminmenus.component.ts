@@ -1,7 +1,14 @@
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
-import { Router, NavigationStart, NavigationEnd, ActivationEnd } from '@angular/router';
+import { Component, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import {
+  NavigationCancel,
+  NavigationEnd,
+  NavigationError,
+  NavigationStart,
+  Router,
+} from '@angular/router';
 import { NgxUiLoaderService } from 'ngx-ui-loader';
 import { ChunkService } from 'src/app/services/chunk.service';
+import { Subscription } from 'rxjs';
 
 @Component({
     selector: 'app-superadminmenus',
@@ -10,21 +17,37 @@ import { ChunkService } from 'src/app/services/chunk.service';
     changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
-export class SuperadminmenusComponent implements OnInit {
+export class SuperadminmenusComponent implements OnInit, OnDestroy {
+  private readonly routerSubscription: Subscription;
+  private loaderActive = false;
+
   constructor(
     private router: Router,
     private spinner: NgxUiLoaderService,
     private chunkService: ChunkService,
   ) {
-    router.events.subscribe((event) => {
-      this.spinner.start('loader');
+    this.routerSubscription = this.router.events.subscribe((event) => {
       if (event instanceof NavigationStart) {
-        this.spinner.stop('loader');
+        this.loaderActive = true;
         this.spinner.start('loader');
-      } else if (event instanceof NavigationEnd) {
+      } else if (
+        this.loaderActive &&
+        (event instanceof NavigationEnd ||
+          event instanceof NavigationCancel ||
+          event instanceof NavigationError)
+      ) {
         this.spinner.stop('loader');
+        this.loaderActive = false;
       }
     });
   }
   ngOnInit(): void {}
+
+  ngOnDestroy(): void {
+    this.routerSubscription.unsubscribe();
+    if (this.loaderActive) {
+      this.spinner.stop('loader');
+      this.loaderActive = false;
+    }
+  }
 }

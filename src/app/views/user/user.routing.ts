@@ -12,6 +12,7 @@ import { SubmitFormComponent } from './submit-form/submit-form.component';
 import { ResetpasswordComponent } from './resetpassword/resetpassword.component';
 import { JobPostingDataComponent } from './job-posting-data/job-posting-data.component';
 import { ApplyJobComponent } from './apply-job/apply-job.component';
+import { PlatformBootstrapComponent } from './platform-bootstrap/platform-bootstrap.component';
 import { LoginGuard } from 'src/app/shared/login.guard';
 
 const routes: Routes = [
@@ -21,6 +22,7 @@ const routes: Routes = [
     children: [
       { path: '', redirectTo: 'login', pathMatch: 'full' },
       { path: 'login', component: LoginComponent, canActivate: [LoginGuard], },
+      { path: 'platform-first-run-setup', component: PlatformBootstrapComponent },
       { path: 'preboarding/:id', component: PreboardingformComponent },
       { path: 'jobPosting/:id', component: JobPostingDataComponent },
       { path: 'applyJob/:id', component: ApplyJobComponent },

@@ -10,7 +10,7 @@ export const environment = {
   SCARF_ANALYTICS: false,
   adminRoot: '/app',
 
-  apiUrl: 'http://localhost:3210/',
+  apiUrl: '/api/',
   biometricApiUrl: 'http://localhost:3510/',
   appUrl: 'http://localhost:4200/#/user/preboarding/',
   appUrl1: 'http://localhost:4200/#/user/submitform/',

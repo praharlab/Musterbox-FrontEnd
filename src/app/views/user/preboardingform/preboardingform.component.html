@@ -1,6 +1,9 @@
 <div style="position: relative">
   <ngx-ui-loader></ngx-ui-loader>
 </div>
+@if (linkError) {
+  <div class="alert alert-danger" role="alert">{{ linkError }}</div>
+}
 @if (showForm && showForm1) {
   <div class="card mb-4">
     <div class="card-body">
@@ -110,8 +113,8 @@
           </div>
           <div class="col-md-6">
             <label class="form-group has-float-label">
-              <ng-select placeholder="Choose your option" name="branchMasterID" required ngModel #branchMasterID="ngModel"
-                name="branchMasterID">
+              <ng-select placeholder="Choose your option" name="branchMasterID" required
+                [(ngModel)]="postingBranchID" [disabled]="true" #branchMasterID="ngModel">
                 @for (allbranch of allBranch; track allbranch) {
                   <ng-option [value]="allbranch.branchMasterID">
                     {{ allbranch.branchName }}
@@ -128,8 +131,8 @@
           </div>
           <div class="col-md-6">
             <label class="form-group has-float-label">
-              <ng-select placeholder="Choose your option" name="designationID" required ngModel #designationID="ngModel"
-                name="designationID">
+              <ng-select placeholder="Choose your option" name="designationID" required
+                [(ngModel)]="postingDesignationID" [disabled]="true" #designationID="ngModel">
                 @for (alldesignation of alldesignation; track alldesignation) {
                   <ng-option [value]="alldesignation.designationId">
                     {{ alldesignation.designationName }}

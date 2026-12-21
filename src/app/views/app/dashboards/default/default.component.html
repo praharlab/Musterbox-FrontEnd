@@ -209,8 +209,8 @@ grid-template-columns: 1fr 1fr;
   (addNewItem)="showAddNewModal()">
 </app-list-page-header>
 
-<!-- Super Admin / Company Admin Dashboard -->
-@if (usertype == 2 || usertype == 3) {
+<!-- Company Admin Dashboard -->
+@if (usertype == 3) {
   <div class="dashboard-page">
     <!-- Company Analytics Section -->
     <div class="modern-card mb-4">
@@ -344,12 +344,8 @@ grid-template-columns: 1fr 1fr;
   </div>
 }
 
-<!-- Safety net: every block above is gated on usertype 2 or 3, so any other
-role used to get a completely empty page here. DashboardsComponent now
-redirects those roles to /dashboards/analytics, but if that redirect is
-ever bypassed (deep link, changed routing) this keeps the screen readable
-instead of blank. -->
-@if (usertype != 2 && usertype != 3) {
+<!-- Safety net for users who bypass the expected dashboard redirect. -->
+@if (usertype != 3) {
   <div class="m-empty">
     <img src="assets/img/modern/empty-no-data.svg" alt="" />
     <div class="m-empty-title">No dashboard for your role</div>

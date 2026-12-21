@@ -95,12 +95,26 @@ export class ListSubscriptionPlanComponent implements OnInit {
   }
 
   ngOnInit() {
-    this.formValue = this.formValueStorageService.getData();
+    this.formValue = this.formValueStorageService.getData() || {};
+    const companyMasterID =
+      this.formValue.ListCompanyMasterComponent &&
+      this.formValue.ListCompanyMasterComponent.id;
+
+    if (!companyMasterID) {
+      this.router.navigate(
+        [`${this.adminRoot}/company-subscriptions`],
+        {
+          replaceUrl: true,
+        },
+      );
+      return;
+    }
+
     if (this.formValueStorageService.isEmptyObject('ListSubscriptionPlanComponent')) {
       this.filterData = {
         page: 1,
         limit: 10,
-        companyMasterID: this.formValue.ListCompanyMasterComponent.id,
+        companyMasterID,
         searchQuery: '',
       };
     } else {

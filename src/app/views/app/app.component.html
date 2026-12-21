@@ -4,7 +4,9 @@
   <main>
     <div class="container-fluid">
       <router-outlet></router-outlet>
-      <app-chat-notification></app-chat-notification>
+      @if (!isPlatformSuperAdmin) {
+        <app-chat-notification></app-chat-notification>
+      }
     </div>
   </main>
   <app-footer></app-footer>

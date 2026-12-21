@@ -1,0 +1,136 @@
+<main class="bootstrap-page">
+  <section class="bootstrap-card" aria-labelledby="bootstrap-title">
+    <span class="logo-single bootstrap-logo" aria-hidden="true"></span>
+    <h1 id="bootstrap-title">First-time platform setup</h1>
+    <p class="bootstrap-intro">
+      Create the platform company and its first Platform Super Admin account.
+    </p>
+
+    @if (successMessage) {
+      <div class="alert alert-success" role="status">{{ successMessage }}</div>
+      <a class="btn btn-primary" routerLink="/user/login">Go to sign in</a>
+    } @else {
+      @if (errorMessage) {
+        <div class="alert alert-danger" role="alert">{{ errorMessage }}</div>
+      }
+
+      <form #bootstrapForm="ngForm" novalidate (ngSubmit)="onSubmit(bootstrapForm)">
+        <fieldset [disabled]="submitting">
+          <h2>Platform company</h2>
+          <label class="form-group">
+            <span>Company name</span>
+            <input
+              class="form-control"
+              name="companyName"
+              ngModel
+              required
+              maxlength="255"
+              autocomplete="organization"
+            />
+          </label>
+          <label class="form-group">
+            <span>Company address</span>
+            <textarea
+              class="form-control"
+              name="companyAddress"
+              ngModel
+              required
+              maxlength="255"
+              autocomplete="street-address"
+              rows="2"
+            ></textarea>
+          </label>
+
+          <h2>Platform Super Admin</h2>
+          <label class="form-group">
+            <span>First name</span>
+            <input
+              class="form-control"
+              name="firstName"
+              ngModel
+              required
+              maxlength="255"
+              autocomplete="given-name"
+            />
+          </label>
+          <label class="form-group">
+            <span>Login phone number</span>
+            <input
+              class="form-control"
+              name="userNumber"
+              ngModel
+              required
+              maxlength="255"
+              autocomplete="tel"
+              inputmode="tel"
+            />
+          </label>
+          <label class="form-group">
+            <span>Email <small>(optional)</small></span>
+            <input
+              class="form-control"
+              name="email"
+              ngModel
+              email
+              maxlength="255"
+              autocomplete="email"
+              type="email"
+            />
+          </label>
+          <label class="form-group">
+            <span>Password</span>
+            <input
+              class="form-control"
+              name="password"
+              ngModel
+              required
+              autocomplete="new-password"
+              type="password"
+            />
+          </label>
+          <label class="form-group">
+            <span>Confirm password</span>
+            <input
+              class="form-control"
+              name="confirmPassword"
+              ngModel
+              required
+              autocomplete="new-password"
+              type="password"
+              (ngModelChange)="passwordConfirmationMismatch = false"
+            />
+            @if (passwordConfirmationMismatch) {
+              <span class="field-error" role="alert">Passwords do not match.</span>
+            }
+          </label>
+
+          <h2>One-time activation</h2>
+          <label class="form-group">
+            <span>Activation secret</span>
+            <input
+              class="form-control"
+              name="activationSecret"
+              [(ngModel)]="activationSecret"
+              required
+              autocomplete="off"
+              autocapitalize="off"
+              spellcheck="false"
+              type="password"
+            />
+            <small class="form-text text-muted">
+              Enter the secret provided by the system operator. It is sent only with this setup request.
+            </small>
+          </label>
+        </fieldset>
+
+        <button
+          class="btn btn-primary btn-block"
+          type="submit"
+          [disabled]="submitting || completed"
+        >
+          {{ submitting ? 'Setting up…' : 'Complete platform setup' }}
+        </button>
+      </form>
+    }
+  </section>
+</main>

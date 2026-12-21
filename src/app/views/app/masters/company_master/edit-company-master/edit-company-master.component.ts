@@ -45,6 +45,7 @@ export class EditCompanyMasterComponent implements OnInit {
   buttonState = '';
   employeecodetype: any;
   adminRoot = environment.adminRoot;
+  companyMasterRoute = '/masters/company_master';
   formValue: any;
   openLightbox(src: string): void {
     this.lightbox.open([{ src, thumb: '' }], 0, {
@@ -59,6 +60,9 @@ export class EditCompanyMasterComponent implements OnInit {
     this.formValue = this.formValueStorageService.getData();
 
     this.usertype = localStorage.getItem('usertype');
+    if (Number(this.usertype) === 2) {
+      this.companyMasterRoute = '/company-onboarding';
+    }
     this.company_id = localStorage.getItem('company_id');
     this.getallcountry();
     this.getIPAddress();
@@ -317,7 +321,7 @@ export class EditCompanyMasterComponent implements OnInit {
           });
           res.data.companyLogo ? this.companyLogoService.setCompanyLogo(res.data.companyLogo) : this.companyLogoService.setCompanyLogo('');
           setTimeout(() => {
-            this.router.navigate([this.adminRoot + '/masters/company_master']);
+            this.router.navigate([this.adminRoot + this.companyMasterRoute]);
 
             this.buttonDisabled = false;
             this.buttonState = '';

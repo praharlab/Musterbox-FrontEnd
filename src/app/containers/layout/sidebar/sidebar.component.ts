@@ -10,6 +10,7 @@ import { NgxUiLoaderService } from 'ngx-ui-loader';
 import { ApiService } from 'src/app/services/api.service';
 import { ConstantService } from 'src/app/services/constant.service';
 import { environment } from 'src/environments/environment';
+import { PlatformPostLoginService } from 'src/app/services/platform-post-login.service';
 
 @Component({
     selector: 'app-sidebar',
@@ -41,6 +42,7 @@ export class SidebarComponent implements OnInit, OnDestroy {
     private spinner: NgxUiLoaderService,
     private api: ApiService,
     private constant: ConstantService,
+    private platformPostLogin: PlatformPostLoginService,
   ) {
     this.authService.getUser().then((user) => {
       this.currentUser = user;
@@ -137,20 +139,17 @@ export class SidebarComponent implements OnInit, OnDestroy {
         });
     } else {
       if (this.usertype == 2) {
-        this.menuItems = [
-          {
-            icon: 'assets/menuIcons/dashboardIcon.svg',
-            label: 'menu.dashboards',
-            menu: 'VisitPurpose',
-            to: `${this.adminRoot}/dashboards/default`,
+        this.platformPostLogin.load().subscribe({
+          next: (response) => {
+            this.menuItems = this.platformPostLogin.toMenuItems(response);
+            this.spinner.stopLoader('loader-02');
           },
-          {
-            icon: 'assets/menuIcons/superAdminIcon.svg',
-            label: 'Admin Menu',
-            menu: 'Company',
-            to: `${this.adminRoot}/superadminmenus`,
+          error: (error) => {
+            console.error('Platform navigation could not be loaded.', error);
+            this.menuItems = [];
+            this.spinner.stopLoader('loader-02');
           },
-        ];
+        });
       } else if (this.usertype == 3) {
         this.menuItems = [
           {

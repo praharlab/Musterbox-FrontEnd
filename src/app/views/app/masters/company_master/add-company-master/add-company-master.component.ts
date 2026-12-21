@@ -35,6 +35,7 @@ export class AddCompanyMasterComponent implements OnInit {
   buttonState = '';
   employeecodetype: any;
   adminRoot = environment.adminRoot;
+  companyMasterRoute = '/masters/company_master';
   companyServicestatus: any;
   uploadFile_Type: string = "mobileNumber"
   constructor(
@@ -48,6 +49,9 @@ export class AddCompanyMasterComponent implements OnInit {
 
   ngOnInit(): void {
     this.usertype = localStorage.getItem('usertype');
+    if (Number(this.usertype) === 2) {
+      this.companyMasterRoute = '/company-onboarding';
+    }
     this.company_id = localStorage.getItem('company_id');
     this.getallcountry();
     this.getIPAddress();
@@ -219,7 +223,7 @@ export class AddCompanyMasterComponent implements OnInit {
             showProgressBar: true,
           });
           setTimeout(() => {
-            this.router.navigate([this.adminRoot + '/masters/company_master']);
+            this.router.navigate([this.adminRoot + this.companyMasterRoute]);
 
             this.buttonDisabled = false;
             this.buttonState = '';

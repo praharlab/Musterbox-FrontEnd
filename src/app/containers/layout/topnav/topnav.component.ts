@@ -118,63 +118,65 @@ export class TopnavComponent implements OnInit, OnDestroy {
         console.error(`An error occurred: ${err.message}`);
       },
     );
-    this.getUnreadNotificationCount();
+    if (this.usertype !== 2) {
+      this.getUnreadNotificationCount();
 
-    let companyid = localStorage.getItem('company_id');
-    this.api
-      .callApi(this.constant.VIEWCOMPANYDATA + companyid, {}, 'GET', false, true, true)
-      .subscribe(
-        (res: any) => {
-          this.companydata = res.data;
-          if (this.companydata.companyLogo != '' && this.companydata.companyLogo != null) {
-            this.companyLogoService.setCompanyLogo(this.companydata.companyLogo);
-          } else {
-            this.imgshow = false;
-          }
-        },
-        (err) => {
-          console.log('error', err);
-        },
-      );
-    //Notification Count
-    ////////////
-    this.api
-      .callApi(
-        this.constant.VIEWCOMPANYCONTACTDATA + localStorage.getItem('id'),
-        {},
-        'GET',
-        false,
-        true,
-        true,
-      )
-      .subscribe(
-        (res: any) => {
-          this.userdata = res.data;
-
-          if (this.userdata.photo != '' && this.userdata.photo != null) {
-            this.imgshow1 = true;
-            var img = new Image();
-            img.src = this.apiURL + 'uploads/user/photo/' + this.userdata.photo;
-
-            if (img.complete) {
-              this.imgshow1 = true;
+      let companyid = localStorage.getItem('company_id');
+      this.api
+        .callApi(this.constant.VIEWCOMPANYDATA + companyid, {}, 'GET', false, true, true)
+        .subscribe(
+          (res: any) => {
+            this.companydata = res.data;
+            if (this.companydata.companyLogo != '' && this.companydata.companyLogo != null) {
+              this.companyLogoService.setCompanyLogo(this.companydata.companyLogo);
             } else {
-              img.onload = () => {
-                this.imgshow1 = true;
-              };
-
-              img.onerror = () => {
-                this.imgshow1 = false;
-              };
+              this.imgshow = false;
             }
-          } else {
-            this.imgshow1 = false;
-          }
-        },
-        (err) => {
-          console.log('error', err);
-        },
-      );
+          },
+          (err) => {
+            console.log('error', err);
+          },
+        );
+      //Notification Count
+      ////////////
+      this.api
+        .callApi(
+          this.constant.VIEWCOMPANYCONTACTDATA + localStorage.getItem('id'),
+          {},
+          'GET',
+          false,
+          true,
+          true,
+        )
+        .subscribe(
+          (res: any) => {
+            this.userdata = res.data;
+
+            if (this.userdata.photo != '' && this.userdata.photo != null) {
+              this.imgshow1 = true;
+              var img = new Image();
+              img.src = this.apiURL + 'uploads/user/photo/' + this.userdata.photo;
+
+              if (img.complete) {
+                this.imgshow1 = true;
+              } else {
+                img.onload = () => {
+                  this.imgshow1 = true;
+                };
+
+                img.onerror = () => {
+                  this.imgshow1 = false;
+                };
+              }
+            } else {
+              this.imgshow1 = false;
+            }
+          },
+          (err) => {
+            console.log('error', err);
+          },
+        );
+    }
   }
 
   validateCompanyLogo(companyLogo: string) {

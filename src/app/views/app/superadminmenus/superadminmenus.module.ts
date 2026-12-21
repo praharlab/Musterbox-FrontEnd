@@ -37,7 +37,6 @@ import { ComponentsChartModule } from 'src/app/components/charts/components.char
 import { AgmCoreModule } from 'src/app/components/agm/agm.module';
 import { BnNgTreeModule } from 'src/app/components/bn-ng-tree/bn-ng-tree.module';
 import { AgmDirectionModule } from 'src/app/components/agm/agm.module';
-import { MastersModule } from '../masters/masters.module';
 import { ListSubscriptionPlanAnalytictsComponent } from './list-subscription-plan-analyticts/list-subscription-plan-analyticts.component';
 import { TotalPunchInAllcompanyComponent } from './total-punch-in-allcompany/total-punch-in-allcompany.component';
 
@@ -102,7 +101,6 @@ import { EditCompanyTrainingComponent } from './company-Training/edit-company-tr
       apiKey: 'AIzaSyAQyXIWhOoRo6rj0PcaYdEbVTSiu2EHiq4',
     }),
     ComponentsChartModule,
-    MastersModule,
     DragDropModule
   ],
 })

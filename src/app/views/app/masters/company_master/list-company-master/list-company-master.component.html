@@ -1,10 +1,11 @@
 <div style="position: relative">
   <ngx-ui-loader></ngx-ui-loader>
 </div>
-<app-list-page-header name="Company" [showadd]="permissioncreate" [showOrderBy]="false" [showDisplayMode]="false"
+<app-list-page-header [name]="subscriptionMode ? 'Select a company for subscriptions' : 'Company'"
+  [showadd]="subscriptionMode ? [] : permissioncreate" [showOrderBy]="false" [showDisplayMode]="false"
   [searchValue]="body.searchQuery" (searchKeyUp)="updateFilter($event)" (itemsPerPageChange)="onLimitChange($event)"
   [itemsPerPage]="body.limit" [itemOptionsPerPage]="itemOptionsPerPage" (addNewItem)="showAddNewModal()"
-name="Company"></app-list-page-header>
+></app-list-page-header>
 
 <div class="card mb-4">
   <div class="card-body">
@@ -70,7 +71,7 @@ name="Company"></app-list-page-header>
           <ngx-datatable [rows]="rows" [scrollbarH]="true" [rowHeight]="50" [rows]="rows" [footerHeight]="100"
             [columnMode]="'force'" [limit]="body.limit" [externalPaging]="true" [count]="page.totalCount"
             [offset]="page.offset" (page)="onChange($event)">
-            @if (usertype == 2 || usertype == 3 || usertype == 4 ) {
+            @if (usertype == 3 || usertype == 4) {
               <ngx-datatable-column name="Progress Status" [flexGrow]="1.2" [width]="230"
                 >
                 <ng-template let-row="row" ngx-datatable-cell-template>
@@ -224,41 +225,43 @@ name="Company"></app-list-page-header>
                 </ng-template>
               </ngx-datatable-column>
             }
-            @if (permissionedit.length != 0 || permissiondelete.length != 0) {
+            @if (subscriptionMode || permissionview.length != 0 || permissionedit.length != 0 || permissiondelete.length != 0) {
               <ngx-datatable-column name="Action" [sortable]="true" [width]="220"
                 >
                 <ng-template let-row="row" ngx-datatable-cell-template>
-                  <a (click)="navigateToViewPage(row)">
-                    @if (permissionview.length != 0) {
-                      <span tooltip="View Company Details." [class]="'glyph-icon simple-icon-eye tool_tip'"
-                      style="padding-right: 7px; font-size: 18px"></span>
-                    }
-                    {{ ' ' }}
-                  </a>
-                  <a (click)="navigateToEditPage(row)">
-                    @if (permissionedit.length != 0) {
-                      <span tooltip="Edit Company Details." [class]="'glyph-icon simple-icon-pencil tool_tip'"
-                      style="padding-right: 6px; font-size: 18px"></span>
-                    }
-                    {{ ' ' }}
-                  </a>
-                  @if (usertype == 2) {
-                    <a (click)="alertConfirmation(row.companyMasterID)">
-                      @if (permissiondelete.length != 0) {
-                        <span tooltip="Delete Company Details." [class]="'glyph-icon simple-icon-trash tool_tip'"
+                  @if (!subscriptionMode) {
+                    <a (click)="navigateToViewPage(row)">
+                      @if (permissionview.length != 0) {
+                        <span tooltip="View Company Details." [class]="'glyph-icon simple-icon-eye tool_tip'"
+                        style="padding-right: 7px; font-size: 18px"></span>
+                      }
+                      {{ ' ' }}
+                    </a>
+                    <a (click)="navigateToEditPage(row)">
+                      @if (permissionedit.length != 0) {
+                        <span tooltip="Edit Company Details." [class]="'glyph-icon simple-icon-pencil tool_tip'"
                         style="padding-right: 6px; font-size: 18px"></span>
                       }
                       {{ ' ' }}
                     </a>
+                    @if (usertype == 2 && permissiondelete.length != 0) {
+                      <a (click)="alertConfirmation(row.companyMasterID)">
+                        @if (permissiondelete.length != 0) {
+                          <span tooltip="Delete Company Details." [class]="'glyph-icon simple-icon-trash tool_tip'"
+                          style="padding-right: 6px; font-size: 18px"></span>
+                        }
+                        {{ ' ' }}
+                      </a>
+                    }
+                    @if (!subscriptionMode && (usertype == 3 || usertype == 4)) {
+                      <a (click)="navigateToContactPage(row)">
+                        <span tooltip="Add Contact For Company." [class]="'glyph-icon simple-icon-user-follow tool_tip'"
+                        style="font-size: 18px"></span>
+                        {{ ' ' }}
+                      </a>
+                    }
                   }
-                  @if (usertype == 2 || usertype == 3 || usertype == 4 ) {
-                    <a (click)="navigateToContactPage(row)">
-                      <span tooltip="Add Contact For Company." [class]="'glyph-icon simple-icon-user-follow tool_tip'"
-                      style="font-size: 18px"></span>
-                      {{ ' ' }}
-                    </a>
-                  }
-                  @if ((usertype == 2 || usertype == 3 || usertype == 4 ) && row.parent == 'Parent Company') {
+                  @if ((subscriptionMode || usertype == 2 || usertype == 3 || usertype == 4 ) && row.parent == 'Parent Company') {
                     <a (click)="navigateToSubscriptionPage(row)"
                       >
                       <span tooltip="Add Subscription For Company." [class]="'glyph-icon iconsminds-dollar-sign-2 tool_tip'"

@@ -31,6 +31,10 @@ export class UserRequestBoxComponent implements OnInit {
   ) { }
 
   ngOnInit(): void {
+    if (Number(localStorage.getItem('usertype')) === 2) {
+      return;
+    }
+
     this.modalService.userRequestRefresh$.subscribe(() => {
       this.getData();
     });

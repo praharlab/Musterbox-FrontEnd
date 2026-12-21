@@ -60,7 +60,9 @@ export class DefaultComponent implements OnInit {
 
     this.usertype = localStorage.getItem('usertype');
 
-    this.getCompanyAnalyticsData();
+    if (Number(this.usertype) === 3) {
+      this.getCompanyAnalyticsData();
+    }
 
     this.name = ['total', 'active', 'deactive', 'renewal','expiredplan'];
   }

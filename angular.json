@@ -209,7 +209,8 @@
         "serve": {
           "builder": "@angular-devkit/build-angular:dev-server",
           "options": {
-            "buildTarget": "musterbox:build"
+            "buildTarget": "musterbox:build",
+            "proxyConfig": "proxy.conf.json"
           },
           "configurations": {
             "development": {

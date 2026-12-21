@@ -10,6 +10,7 @@ import { filter, map } from 'rxjs/operators';
 import getMenu, { IMenuItem } from 'src/app/constants/menu';
 import { environment } from 'src/environments/environment';
 import { ModalDirective } from 'ngx-bootstrap/modal';
+import { PlatformPostLoginService } from 'src/app/services/platform-post-login.service';
 
 @Component({
     selector: 'app-pop-up-menu',
@@ -40,6 +41,7 @@ export class PopUpMenuComponent implements OnInit {
       private spinner: NgxUiLoaderService,
       private api: ApiService,
       private constant: ConstantService,
+      private platformPostLogin: PlatformPostLoginService,
     ) {
       this.authService.getUser().then((user) => {
         this.currentUser = user;
@@ -256,21 +258,19 @@ export class PopUpMenuComponent implements OnInit {
         
     } else {
       if (this.usertype == 2) {
-        this.menuItems = [
-          {
-            icon: 'assets/menuIcons/dashboardIcon.svg',
-            label: 'menu.dashboards',
-            menu: 'VisitPurpose',
-            to: `${this.adminRoot}/dashboards/default`,
+        this.platformPostLogin.load().subscribe({
+          next: (response) => {
+            this.menuItems = this.platformPostLogin.toMenuItems(response);
+            this.menuData = this.menuItems;
+            this.spinner.stopLoader('popupmenu');
           },
-          {
-            icon: 'assets/menuIcons/superAdminIcon.svg',
-            label: 'Admin Menu',
-            menu: 'Company',
-            to: `${this.adminRoot}/superadminmenus`,
+          error: (error) => {
+            console.error('Platform navigation could not be loaded.', error);
+            this.menuItems = [];
+            this.menuData = [];
+            this.spinner.stopLoader('popupmenu');
           },
-        ];
-        this.menuData = this.menuItems;
+        });
       } else if (this.usertype == 3) {
         this.menuItems = [
           {
