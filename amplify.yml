@@ -12,6 +12,7 @@ frontend:
     build:
       commands:
         - nvm use "$(<.nvmrc)"
+        - export NG_BUILD_MAX_WORKERS=1
         - npm run build:prod
   artifacts:
     baseDirectory: dist/musterbox-prod
