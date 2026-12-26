@@ -49,7 +49,7 @@ environment = {
   SCARF_ANALYTICS: false,
   adminRoot: '/app',
 
-  apiUrl: 'https://apiMusterBox.MusterBox.co.in/',
+  apiUrl: 'https://api.musterbox.in/',
   biometricApiUrl: '',
   chatUrl: 'https://chat.MusterBox.co.in',
   appUrl: 'https://MusterBox.co.in/#/user/preboarding/',
