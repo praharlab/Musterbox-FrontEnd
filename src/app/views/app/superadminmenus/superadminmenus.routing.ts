@@ -7,6 +7,7 @@ import { SubadminCompanyMasterComponent } from './subadmin-company-master/subadm
 import { ListSubscriptionPlanAnalytictsComponent } from './list-subscription-plan-analyticts/list-subscription-plan-analyticts.component';
 import { TotalPunchInAllcompanyComponent } from './total-punch-in-allcompany/total-punch-in-allcompany.component'
 import { ListCompanyProgressComponent } from './company-progress/list-company-progress/list-company-progress.component';
+import { CompanyOnboardingComponent } from './company-onboarding/company-onboarding.component';
 
 import { ListCompanyTrainingComponent } from './company-Training/list-company-training/list-company-training.component';
 import { AddCompanyTrainingComponent } from './company-Training/add-company-training/add-company-training.component';
@@ -23,6 +24,7 @@ const routes: Routes = [
         path: 'superAdminMenu',
         component: SuperadminMenuComponent,
       },
+      { path: 'company_onboarding', component: CompanyOnboardingComponent },
 
       { path: 'company_subscription', loadChildren: () => import('./subscription_plan/subscription-plan-master.module').then((m) => m.SubscriptionPlanMasterModule) },
 

@@ -15,6 +15,21 @@ export class SuperadminMenuComponent implements OnInit {
 
   constructor(private platformPostLogin: PlatformPostLoginService) {}
 
+  descriptionFor(item: any): string {
+    switch (item.menu) {
+      case 'Companies':
+        return 'Review company records and manage active status.';
+      case 'Company onboarding':
+        return 'Create a company or complete setup for an existing one.';
+      case 'Products & Plans':
+        return 'Maintain products, plan limits and their feature entitlements.';
+      case 'Company subscriptions':
+        return 'Review and administer company subscription periods and limits.';
+      default:
+        return 'Open this platform administration area.';
+    }
+  }
+
   ngOnInit(): void {
     if (Number(localStorage.getItem('usertype')) !== 2) {
       return;

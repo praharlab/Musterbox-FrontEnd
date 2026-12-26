@@ -1,0 +1,531 @@
+:host {
+  display: block;
+  color: #233047;
+}
+
+.onboarding-page {
+  max-width: 1180px;
+  margin: 0 auto 2.5rem;
+  padding: 0 1rem 1rem;
+}
+
+.onboarding-hero {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.5rem;
+  margin-bottom: 1.25rem;
+  padding: 1.5rem 1.75rem;
+  border: 1px solid #e6ebf2;
+  border-radius: 14px;
+  background: linear-gradient(120deg, #fff 35%, #f5f8fc);
+  box-shadow: 0 4px 18px rgb(22 42 73 / 5%);
+
+  h1 {
+    margin: 0.3rem 0 0.45rem;
+    color: #182b49;
+    font-size: clamp(1.45rem, 3vw, 2rem);
+    font-weight: 650;
+    letter-spacing: -0.035em;
+  }
+
+  p {
+    max-width: 620px;
+    margin: 0;
+    color: #65748b;
+  }
+}
+
+.eyebrow {
+  color: #536f9e;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.11em;
+}
+
+.mode-control {
+  width: min(100%, 290px);
+  flex: 0 0 290px;
+
+  label,
+  .field label {
+    display: block;
+  }
+
+  label {
+    margin-bottom: 0.35rem;
+    color: #495a73;
+    font-size: 0.78rem;
+    font-weight: 650;
+  }
+}
+
+.onboarding-card {
+  margin-bottom: 1rem;
+  padding: 1.35rem 1.5rem 1.5rem;
+  border: 1px solid #e6ebf2;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 3px 14px rgb(22 42 73 / 4%);
+}
+
+.section-heading {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.85rem;
+  margin-bottom: 1.2rem;
+
+  h2 {
+    margin: 0 0 0.2rem;
+    color: #203451;
+    font-size: 1.05rem;
+    font-weight: 650;
+  }
+
+  p {
+    margin: 0;
+    color: #748198;
+    font-size: 0.83rem;
+  }
+}
+
+.section-index {
+  display: inline-flex;
+  width: 30px;
+  height: 30px;
+  flex: 0 0 30px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9px;
+  background: #edf3fb;
+  color: #365b90;
+  font-size: 0.84rem;
+  font-weight: 700;
+}
+
+.form-grid,
+.recovery-picker {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.9rem 1rem;
+}
+
+.recovery-picker {
+  grid-template-columns: minmax(220px, 0.85fr) minmax(300px, 1.15fr);
+  margin-bottom: 1rem;
+}
+
+.field {
+  min-width: 0;
+
+  label {
+    display: block;
+    margin-bottom: 0.35rem;
+    color: #46566e;
+    font-size: 0.8rem;
+    font-weight: 600;
+  }
+
+  .form-control {
+    min-height: 40px;
+    border-color: #dce3ed;
+    border-radius: 7px;
+    color: #273852;
+    font-size: 0.875rem;
+    box-shadow: none;
+
+    &:focus {
+      border-color: #7798c8;
+      box-shadow: 0 0 0 3px rgb(76 119 180 / 12%);
+    }
+  }
+}
+
+.field-wide {
+  grid-column: span 2;
+}
+
+.required-mark {
+  color: #bb3946;
+}
+
+.field-hint,
+.field-error {
+  display: block;
+  margin-top: 0.35rem;
+  font-size: 0.75rem;
+}
+
+.field-hint {
+  color: #78869a;
+}
+
+.field-error {
+  color: #b42332;
+}
+
+.company-status-strip,
+.plan-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 1.4rem;
+  margin: 0.9rem 0 1rem;
+  padding: 0.8rem 1rem;
+  border: 1px solid #e7edf5;
+  border-radius: 8px;
+  background: #f7f9fc;
+  color: #5e6d82;
+  font-size: 0.8rem;
+
+  span {
+    display: inline-flex;
+    gap: 0.35rem;
+  }
+
+  strong {
+    color: #30425d;
+    font-weight: 650;
+  }
+}
+
+.existing-company-details {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.9rem;
+  padding: 1rem;
+  border: 1px solid #e7edf5;
+  border-radius: 8px;
+  background: #f9fbfd;
+
+  div {
+    min-width: 0;
+  }
+
+  strong,
+  span {
+    display: block;
+    overflow-wrap: anywhere;
+  }
+
+  strong {
+    color: #2e405b;
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+
+  span,
+  p {
+    margin: 0.2rem 0 0;
+    color: #78869a;
+    font-size: 0.74rem;
+  }
+
+  p {
+    grid-column: 1 / -1;
+  }
+}
+
+.inline-note {
+  padding: 0.9rem 1rem;
+  border-left: 3px solid #7698c8;
+  border-radius: 0 7px 7px 0;
+  background: #f2f6fc;
+  color: #4a5d79;
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
+.plan-summary {
+  justify-content: space-between;
+  margin-bottom: 0.2rem;
+}
+
+.module-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.65rem;
+}
+
+.module-option {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.8rem 0.9rem;
+  border: 1px solid #e4eaf2;
+  border-radius: 8px;
+  background: #fff;
+  cursor: pointer;
+  transition:
+    border-color 120ms ease,
+    background 120ms ease;
+
+  &:hover {
+    border-color: #a9bdd9;
+    background: #fafcff;
+  }
+
+  input {
+    width: 16px;
+    height: 16px;
+    flex: 0 0 16px;
+    accent-color: #426ba5;
+  }
+
+  > span:nth-child(2) {
+    min-width: 0;
+    flex: 1;
+  }
+
+  strong,
+  small {
+    display: block;
+  }
+
+  strong {
+    overflow-wrap: anywhere;
+    color: #30425d;
+    font-size: 0.83rem;
+    font-weight: 600;
+  }
+
+  small {
+    margin-top: 0.15rem;
+    color: #7a8799;
+    font-size: 0.72rem;
+  }
+}
+
+.module-state {
+  flex: 0 0 auto;
+  padding: 0.22rem 0.5rem;
+  border-radius: 999px;
+  background: #f0f2f5;
+  color: #69768a;
+  font-size: 0.68rem;
+  font-weight: 650;
+
+  &.enabled {
+    background: #e8f5ee;
+    color: #28714b;
+  }
+}
+
+.empty-state,
+.onboarding-state {
+  padding: 1rem;
+  border: 1px dashed #d6dfeb;
+  border-radius: 8px;
+  background: #f9fbfd;
+  color: #718097;
+  font-size: 0.85rem;
+}
+
+.configuration-details {
+  summary {
+    color: #38577f;
+    cursor: pointer;
+    font-size: 0.85rem;
+    font-weight: 650;
+  }
+
+  > p {
+    margin: 0.85rem 0;
+  }
+
+  .form-grid {
+    margin-top: 1rem;
+  }
+}
+
+.checkbox-option {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: #46566e;
+  font-size: 0.82rem;
+
+  input {
+    accent-color: #426ba5;
+  }
+}
+
+.review-card {
+  border-color: #dce6f3;
+  background: linear-gradient(135deg, #fff, #f8fafd);
+}
+
+.review-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.85rem;
+
+  div {
+    min-width: 0;
+    padding: 0.75rem 0.85rem;
+    border: 1px solid #e8edf4;
+    border-radius: 8px;
+    background: #fff;
+  }
+
+  span,
+  strong {
+    display: block;
+  }
+
+  span {
+    margin-bottom: 0.22rem;
+    color: #78869a;
+    font-size: 0.7rem;
+  }
+
+  strong {
+    overflow-wrap: anywhere;
+    color: #31445f;
+    font-size: 0.82rem;
+    font-weight: 600;
+  }
+}
+
+.review-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 1rem;
+  margin-top: 1.1rem;
+}
+
+.activation-button {
+  min-height: 42px;
+  padding: 0.55rem 1.25rem;
+  border-color: #315f9c;
+  border-radius: 7px;
+  background: #315f9c;
+  font-size: 0.84rem;
+  font-weight: 650;
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.65;
+  }
+}
+
+.security-note {
+  margin: 0.65rem 0 0;
+  color: #7b8799;
+  font-size: 0.73rem;
+  text-align: right;
+}
+
+.submission-state,
+.onboarding-state {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.loading-indicator {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  flex: 0 0 16px;
+  border: 2px solid #cbd6e5;
+  border-top-color: #426ba5;
+  border-radius: 50%;
+  animation: onboarding-spin 700ms linear infinite;
+}
+
+.onboarding-alert {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  margin-bottom: 0.9rem;
+  padding: 0.8rem 1rem;
+  border: 1px solid;
+  border-radius: 8px;
+  font-size: 0.84rem;
+}
+
+.onboarding-alert-error {
+  border-color: #f0c7ca;
+  background: #fff5f5;
+  color: #982a35;
+}
+
+.onboarding-alert-warning {
+  border-color: #efdfb3;
+  background: #fffbef;
+  color: #805d13;
+}
+
+.onboarding-alert-success {
+  border-color: #bfdfca;
+  background: #f2fbf5;
+  color: #216b40;
+}
+
+@keyframes onboarding-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (max-width: 900px) {
+  .form-grid,
+  .existing-company-details,
+  .review-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .onboarding-page {
+    padding: 0 0.5rem 0.75rem;
+  }
+
+  .onboarding-hero {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 1rem;
+    padding: 1.1rem;
+  }
+
+  .mode-control {
+    width: 100%;
+    flex-basis: auto;
+  }
+
+  .onboarding-card {
+    padding: 1rem;
+  }
+
+  .form-grid,
+  .recovery-picker,
+  .existing-company-details,
+  .module-grid,
+  .review-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .field-wide {
+    grid-column: auto;
+  }
+
+  .company-status-strip {
+    flex-direction: column;
+    gap: 0.45rem;
+  }
+
+  .review-actions {
+    align-items: stretch;
+    flex-direction: column-reverse;
+  }
+
+  .activation-button {
+    width: 100%;
+  }
+
+  .security-note {
+    text-align: left;
+  }
+}

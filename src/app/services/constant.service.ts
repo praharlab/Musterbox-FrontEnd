@@ -15,6 +15,8 @@ export class ConstantService {
 
   // citymaster
   GETCITYBYSTATE = 'citymaster/v1/getbgetCityBystateIdyid/';
+  GETCITYBYID = 'citymaster/v1/getbyid/';
+  GETSTATEBYID = 'statemaster/v1/getbyid/';
 
   // professionataxmaster
   CREATEPT = 'professionataxmaster/v1/add';
@@ -28,6 +30,7 @@ export class ConstantService {
   GETPRODUCTDATA = 'productmaster/v1/getalldata';
   CREATEPRODUCTDATA = 'productmaster/v1/add';
   VIEWPRODUCTDATA = 'productmaster/v1/getbyid/';
+  GETPRODUCTMODULES = 'productmaster/v1/modules';
   UPDATEPRODUCTDATA = 'productmaster/v1/updatebyid';
   DELETEPRODUCTDATA = 'productmaster/v1/deletebyid';
   PRODUCTSTATUSCHANGES = 'productmaster/v1/statuschanges';
@@ -58,6 +61,9 @@ export class ConstantService {
 
   // companymaster
   GETCOMPANYDATA = 'companymaster/v1/getalldata';
+  COMPANYONBOARDINGOPTIONS = 'companymaster/v1/onboarding/options';
+  ONBOARDCOMPANY = 'companymaster/v1/onboard';
+  COMPANYONBOARDINGCOMPANY = 'companymaster/v1/getbyid/';
   GETALLCOMPANYBYID = 'companymaster/v1/getCompanyById';
   getCompanyByParentCompany = 'companymaster/v1/getCompanyByParentCompany';
   CREATECOMPANYDATA = 'companymaster/v1/add';

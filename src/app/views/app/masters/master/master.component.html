@@ -6,13 +6,18 @@
   <app-breadcrumb></app-breadcrumb>
   <div class="separator mb-5"></div>
 </div>
-@if (visible) {
+@if (permissionLoadError || permissionEmptyMessage) {
+  <div class="alert alert-info mx-3" role="status">
+    {{ permissionLoadError || permissionEmptyMessage }}
+  </div>
+}
+@if (visible && hasVisibleSections) {
   <div>
     <div class="row"></div>
-    @if (formdata.includes('Org')) {
+    @if (hasAnyPermission(OrgArray)) {
       <h1>Org</h1>
     }
-    @if (formdata.includes('Org')) {
+    @if (hasAnyPermission(OrgArray)) {
       <div class="row">
         @for (item of OrgArray; track item) {
           @if (formdata.includes(item.menu)) {
@@ -30,13 +35,13 @@
         }
       </div>
     }
-    @if (formdata.includes('Payroll')) {
+    @if (hasAnyPermission(PayrollArray)) {
       <hr />
     }
-    @if (formdata.includes('Payroll')) {
+    @if (hasAnyPermission(PayrollArray)) {
       <h1>Payroll</h1>
     }
-    @if (formdata.includes('Payroll')) {
+    @if (hasAnyPermission(PayrollArray)) {
       <div class="row">
         @for (item of PayrollArray; track item) {
           @if (formdata.includes(item.menu)) {
@@ -54,13 +59,13 @@
         }
       </div>
     }
-    @if (formdata.includes('MyFinances')) {
+    @if (hasAnyPermission(MyFinancesArray)) {
       <hr />
     }
-    @if (formdata.includes('MyFinances')) {
+    @if (hasAnyPermission(MyFinancesArray)) {
       <h1>Finance</h1>
     }
-    @if (formdata.includes('MyFinances')) {
+    @if (hasAnyPermission(MyFinancesArray)) {
       <div class="row">
         @for (item of MyFinancesArray; track item) {
           @if (formdata.includes(item.menu)) {
@@ -78,13 +83,13 @@
         }
       </div>
     }
-    @if (formdata.includes('VisitMain')) {
+    @if (hasAnyPermission(VisitMainArray)) {
       <hr />
     }
-    @if (formdata.includes('VisitMain')) {
+    @if (hasAnyPermission(VisitMainArray)) {
       <h1>Visit</h1>
     }
-    @if (formdata.includes('VisitMain')) {
+    @if (hasAnyPermission(VisitMainArray)) {
       <div class="row">
         @for (item of VisitMainArray; track item) {
           @if (formdata.includes(item.menu)) {
@@ -102,13 +107,13 @@
         }
       </div>
     }
-    @if (formdata.includes('AssetMaster')) {
+    @if (hasAnyPermission(AssetMasterArray)) {
       <hr />
     }
-    @if (formdata.includes('AssetMaster')) {
+    @if (hasAnyPermission(AssetMasterArray)) {
       <h1>Asset</h1>
     }
-    @if (formdata.includes('AssetMaster')) {
+    @if (hasAnyPermission(AssetMasterArray)) {
       <div class="row">
         @for (item of AssetMasterArray; track item) {
           @if (formdata.includes(item.menu)) {
@@ -126,13 +131,13 @@
         }
       </div>
     }
-    @if (formdata.includes('GatePass')) {
+    @if (hasAnyPermission(GatePassArray)) {
       <hr />
     }
-    @if (formdata.includes('GatePass')) {
+    @if (hasAnyPermission(GatePassArray)) {
       <h1>Gatepass</h1>
     }
-    @if (formdata.includes('GatePass')) {
+    @if (hasAnyPermission(GatePassArray)) {
       <div class="row">
         @for (item of GatePassArray; track item) {
           @if (formdata.includes(item.menu)) {
@@ -150,13 +155,13 @@
         }
       </div>
     }
-    @if (formdata.includes('TaskStages')) {
+    @if (hasAnyPermission(TaskStagesArray)) {
       <hr />
     }
-    @if (formdata.includes('TaskStages')) {
+    @if (hasAnyPermission(TaskStagesArray)) {
       <h1>Task</h1>
     }
-    @if (formdata.includes('TaskStages')) {
+    @if (hasAnyPermission(TaskStagesArray)) {
       <div class="row">
         @for (item of TaskStagesArray; track item) {
           @if (formdata.includes(item.menu)) {
@@ -174,13 +179,13 @@
         }
       </div>
     }
-    @if (formdata.includes('JobRoleType')) {
+    @if (hasAnyPermission(jobArray)) {
       <hr />
     }
-    @if (formdata.includes('JobRoleType')) {
+    @if (hasAnyPermission(jobArray)) {
       <h1>Job</h1>
     }
-    @if (formdata.includes('JobRoleType')) {
+    @if (hasAnyPermission(jobArray)) {
       <div class="row">
         @for (item of jobArray; track item) {
           @if (formdata.includes(item.menu)) {

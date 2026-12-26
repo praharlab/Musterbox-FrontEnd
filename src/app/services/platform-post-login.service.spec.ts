@@ -42,6 +42,14 @@ describe('PlatformPostLoginService', () => {
         },
         navigation: [
           {
+            key: 'company-management',
+            label: 'Companies',
+            permissions: [
+              'POST /companymaster/v1/getalldata',
+              'POST /companymaster/v1/statuschange',
+            ],
+          },
+          {
             key: 'company-onboarding',
             label: 'Company onboarding',
             permissions: [
@@ -87,12 +95,14 @@ describe('PlatformPostLoginService', () => {
     });
 
     expect(response.data.navigation.map((item) => item.key)).toEqual([
+      'company-management',
       'company-onboarding',
       'product-plans',
       'company-subscriptions',
     ]);
     expect(service.toMenuItems(response).map((item) => item.to)).toEqual([
-      '/app/company-onboarding',
+      '/app/masters/company_master',
+      '/app/superadminmenus/company_onboarding',
       '/app/superadminmenus/product_master',
       '/app/company-subscriptions',
     ]);
@@ -109,6 +119,7 @@ describe('PlatformPostLoginService', () => {
         role: 'PlatformSuperAdmin',
       },
       navigation: [
+        { key: 'company-management' },
         { key: 'company-onboarding' },
         { key: 'product-plans' },
         { key: 'company-subscriptions' },
@@ -122,13 +133,15 @@ describe('PlatformPostLoginService', () => {
       role: 'PlatformSuperAdmin',
     });
     expect(response.data.navigation.map((item) => item.key)).toEqual([
+      'company-management',
       'company-onboarding',
       'product-plans',
       'company-subscriptions',
     ]);
     expect(service.toMenuItems(response).map((item) => item.label)).toEqual([
+      'Companies',
       'Company onboarding',
-      'Product plans',
+      'Products & Plans',
       'Company subscriptions',
     ]);
   });

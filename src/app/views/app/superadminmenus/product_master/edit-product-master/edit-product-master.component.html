@@ -1,201 +1,241 @@
-<div style="position: relative">
-  <ngx-ui-loader></ngx-ui-loader>
-</div>
-<div class="card mb-4">
-  <div class="card-body">
-    <h5 class="mb-4">Edit PRODUCT</h5>
+<ngx-ui-loader></ngx-ui-loader>
 
-    @if (companydata) {
-      <form #addcomp="ngForm" novalidate (ngSubmit)="onSubmit()">
-        <div class="row">
-          <div class="col-md-6">
-            <label class="form-group has-float-label">
+<div class="product-edit-page">
+  <div class="page-heading">
+    <div>
+      <p class="eyebrow">Platform administration</p>
+      <h1>Edit product</h1>
+      <p class="page-subtitle">Update product details and its available tenant entitlements.</p>
+    </div>
+  </div>
+
+  @if (loadError) {
+    <div class="alert alert-danger" role="alert">{{ loadError }}</div>
+  }
+
+  @if (loading) {
+    <div class="card section-card">
+      <div class="card-body loading-state">Loading product details and supported modules…</div>
+    </div>
+  } @else if (companydata) {
+    <form #addcomp="ngForm" novalidate (ngSubmit)="onSubmit()">
+      <section class="card section-card">
+        <div class="card-body">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">Product setup</p>
+              <h2>Product details</h2>
+            </div>
+          </div>
+
+          <div class="row g-3">
+            <div class="col-12 col-md-6">
+              <label class="form-label" for="productName">Product name</label>
               <input
+                id="productName"
                 class="form-control"
                 type="text"
                 required
-                ngModel
-                #productName="ngModel"
+                maxlength="255"
                 [(ngModel)]="companydata.productName"
+                #productName="ngModel"
                 name="productName"
-                />
-                <span>Product Name *</span>
-                @if (!productName.valid && addcomp.submitted) {
-                  <div class="invalid-tooltip">
-                    Product Name is required!
-                  </div>
-                }
-              </label>
+              />
+              @if (productName.invalid && addcomp.submitted) {
+                <small class="field-error">Enter a product name.</small>
+              }
             </div>
-            <div class="col-md-6">
-              <label class="form-group has-float-label">
-                <input
-                  class="form-control"
-                  type="text"
-                  required
-                  ngModel
-                  #productCode="ngModel"
-                  [(ngModel)]="companydata.productCode"
-                  name="productCode"
-                  />
-                  <span>Product Code *</span>
-                  @if (!productCode.valid && addcomp.submitted) {
-                    <div class="invalid-tooltip">
-                      Product Code is required!
-                    </div>
-                  }
-                </label>
-              </div>
+
+            <div class="col-12 col-md-6">
+              <label class="form-label" for="productCode">Product code</label>
+              <input
+                id="productCode"
+                class="form-control"
+                type="text"
+                required
+                maxlength="255"
+                [(ngModel)]="companydata.productCode"
+                #productCode="ngModel"
+                name="productCode"
+              />
+              @if (productCode.invalid && addcomp.submitted) {
+                <small class="field-error">Enter a product code.</small>
+              }
             </div>
-            <div class="row">
-              <div class="col-md-6">
-                <label class="form-group has-float-label">
-                  <textarea
-                    class="form-control"
-                    type="text"
-                    required
-                    ngModel
-                    #description="ngModel"
-                    [(ngModel)]="companydata.description"
-                    name="description"
-                  ></textarea>
-                  <span>Prodyuct Description *</span>
-                  @if (!description.valid && addcomp.submitted) {
-                    <div class="invalid-tooltip">
-                      Product Description is required!
-                    </div>
-                  }
-                </label>
-              </div>
-              <div class="col-md-6">
-                <label class="form-group has-float-label">
-                  <input
-                    class="form-control"
-                    type="number"
-                    required
-                    ngModel
-                    #productPrice="ngModel"
-                    [(ngModel)]="companydata.productPrice"
-                    name="productPrice"
-                    />
-                    <span>Product Price *</span>
-                    @if (!productPrice.valid && addcomp.submitted) {
-                      <div class="invalid-tooltip">
-                        Product Price is required!
-                      </div>
-                    }
-                  </label>
-                </div>
-              </div>
-              <div class="row">
-                <div class="col-md-6">
-                  <label class="form-group has-float-label">
-                    <input
-                      class="form-control"
-                      type="text"
-                      required
-                      ngModel
-                      #totalUser="ngModel"
-                      [(ngModel)]="companydata.totalUser"
-                      name="totalUser"
-                      />
-                      <span>Total user *</span>
-                      @if (!totalUser.valid && addcomp.submitted) {
-                        <div class="invalid-tooltip">
-                          Total User is required!
-                        </div>
-                      }
-                    </label>
-                  </div>
-                  <div class="col-md-6">
-                    <label class="form-group has-float-label">
-                      <input
-                        class="form-control"
-                        type="text"
-                        required
-                        ngModel
-                        #totalTracking="ngModel"
-                        [(ngModel)]="companydata.totalTracking"
-                        name="totalTracking"
-                        />
-                        <span>Total tracking user *</span>
-                        @if (!totalTracking.valid && addcomp.submitted) {
-                          <div class="invalid-tooltip">
-                            Product Code is required!
-                          </div>
+
+            <div class="col-12">
+              <label class="form-label" for="description">Product description</label>
+              <textarea
+                id="description"
+                class="form-control"
+                rows="3"
+                required
+                [(ngModel)]="companydata.description"
+                #description="ngModel"
+                name="description"
+              ></textarea>
+              @if (description.invalid && addcomp.submitted) {
+                <small class="field-error">Enter a product description.</small>
+              }
+            </div>
+
+            <div class="col-12 col-md-4">
+              <label class="form-label" for="productPrice">Product price</label>
+              <input
+                id="productPrice"
+                class="form-control"
+                type="number"
+                min="0"
+                step="1"
+                required
+                [(ngModel)]="companydata.productPrice"
+                #productPrice="ngModel"
+                name="productPrice"
+              />
+              @if (productPrice.invalid && addcomp.submitted) {
+                <small class="field-error">Enter a non-negative whole-number price.</small>
+              }
+            </div>
+
+            <div class="col-12 col-md-4">
+              <label class="form-label" for="totalUser">Total users</label>
+              <input
+                id="totalUser"
+                class="form-control"
+                type="number"
+                min="0"
+                step="1"
+                required
+                [(ngModel)]="companydata.totalUser"
+                #totalUser="ngModel"
+                name="totalUser"
+              />
+              @if (totalUser.invalid && addcomp.submitted) {
+                <small class="field-error">Enter a non-negative whole-number user limit.</small>
+              }
+            </div>
+
+            <div class="col-12 col-md-4">
+              <label class="form-label" for="totalTracking">Total tracking users</label>
+              <input
+                id="totalTracking"
+                class="form-control"
+                type="number"
+                min="0"
+                step="1"
+                required
+                [(ngModel)]="companydata.totalTracking"
+                #totalTracking="ngModel"
+                name="totalTracking"
+              />
+              @if (totalTracking.invalid && addcomp.submitted) {
+                <small class="field-error">Enter a non-negative whole-number tracking limit.</small>
+              }
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card section-card">
+        <div class="card-body">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">Product entitlements</p>
+              <h2>Modules &amp; Permissions</h2>
+              <p class="section-description">
+                Available modules and actions come from active FormMaster and Operation configuration.
+              </p>
+            </div>
+            <span class="module-count">{{ modules.length }} supported modules</span>
+          </div>
+
+          @if (!modules.length) {
+            <div class="empty-state" role="status">
+              <h3>No supported modules are configured</h3>
+              <p>
+                Add active FormMaster entries with supported actions before assigning product permissions.
+              </p>
+            </div>
+          } @else {
+            <div class="row g-3">
+              @for (module of modules; track module.formMasterID) {
+                <div class="col-12 col-xl-6">
+                  <article class="module-card">
+                    <div class="module-title-row">
+                      <div>
+                        @if (module.parentName) {
+                          <p class="module-parent">{{ module.parentName }}</p>
                         }
+                        <h3>{{ module.formName }}</h3>
+                        @if (module.description) {
+                          <p class="module-description">{{ module.description }}</p>
+                        }
+                      </div>
+                      <label class="module-toggle">
+                        <input
+                          type="checkbox"
+                          [checked]="moduleEnabled(module)"
+                          (change)="toggleModule(module, $any($event.target).checked)"
+                          [attr.aria-label]="'Enable ' + module.formName"
+                        />
+                        <span>Enabled</span>
                       </label>
                     </div>
-                  </div>
-                  @if (showMyContainer) {
-                    <h5 class="mb-4">Edit Plan</h5>
-                  }
-                  @if (showMyContainer) {
-                    <div>
-                      @for (formdatas of formdata; track formdatas) {
-                        <div class="row">
-                          <div class="col-md-6">
-                            <input
-                              type="checkbox"
-                              name="parent"
-                              (change)="parentform(formdatas, $event.target.checked)"
-                              [checked]="formdatas.parentid === formdatas.formMasterID ? 'checked' : ''"
-                              [attr.disabled]="formdatas.parentFormMasterID != '' ? 'disabled' : null"
-                              />
-                              &nbsp;&nbsp;
-                              <label for="scales">{{ formdatas.formName }}</label>
-                              @for (parentFormMasterID of formdatas.parentFormMasterID; track parentFormMasterID; let index = $index) {
-                                <div
-                                  style="margin-left: 4%"
-                                  >
-                                  <input
-                                    type="checkbox"
-                                    name="child"
-                                    (change)="childform(parentFormMasterID, $event.target.checked)"
-                [checked]="
-                  parentFormMasterID.parentid === parentFormMasterID.formMasterID ? 'checked' : ''
-                "
-                                    [attr.disabled]="parentFormMasterID != '' ? 'disabled' : null"
-                                    />
-                                    &nbsp;&nbsp;
-                                    <label for="scales">{{ parentFormMasterID.formName }}</label>
-                                    <br />
-                                    @for (operation of parentFormMasterID.operation; track operation) {
-                                      <div style="margin-left: 4%">
-                                        <input
-                                          type="checkbox"
-                                          name="operation"
-                                          [checked]="operation.operationselected === operation.operationID ? 'checked' : ''"
-                  (change)="
-                    operations(formdatas, parentFormMasterID, operation, $event.target.checked)
-                  "
-                                          />
-                                          &nbsp;&nbsp;
-                                          <label for="scales">{{ operation.operationName }}</label>
-                                        </div>
-                                      }
-                                    </div>
-                                  }
-                                </div>
-                              </div>
-                            }
-                          </div>
-                        }
-                        <div class="col-md-12">
-                          <button class="btn btn-primary mt-4" type="submit">{{ 'forms.submit' | translate }}</button>
-                          <button
-                            class="btn btn-danger btn-shadow mt-4"
-                            [routerLink]="adminRoot + '/superadminmenus/product_master'"
-                            style="margin-left: 2%"
-                            >
-                            Cancel
-                          </button>
-                        </div>
-                      </form>
-                    }
-                  </div>
-                </div>
 
-                <simple-notifications
-                  [options]="{ position: ['top', 'center'], maxStack: 1 }"
-                ></simple-notifications>
+                    <div class="action-list">
+                      @for (operation of module.operations; track operation.operationID) {
+                        <label class="action-option">
+                          <input
+                            type="checkbox"
+                            [(ngModel)]="operation.selected"
+                            [disabled]="!moduleEnabled(module)"
+                            name="permission-{{ module.formMasterID }}-{{ operation.operationID }}"
+                          />
+                          <span>{{ operation.operationName }}</span>
+                        </label>
+                      }
+                    </div>
+                  </article>
+                </div>
+              }
+            </div>
+          }
+
+          @if (entitlementsChanged) {
+            <div class="reconciliation-panel">
+              <p class="reconciliation-title">Existing subscribers</p>
+              <p>
+                Removed permissions are revoked from subscribed tenants when you save.
+                Newly selected permissions are not granted to existing tenants unless you opt in below.
+              </p>
+              <label class="reconciliation-option">
+                <input
+                  type="checkbox"
+                  [(ngModel)]="reconcileExistingCompanies"
+                  name="reconcileExistingCompanies"
+                />
+                <span>
+                  Also reconcile active subscribers now. This applies the new product permissions to
+                  their tenant Admin and Employee roles and preserves existing user-role assignments.
+                </span>
+              </label>
+            </div>
+          }
+        </div>
+      </section>
+
+      <div class="form-actions">
+        <button class="btn btn-primary" type="submit" [disabled]="isSubmitting || !addcomp.valid">
+          {{ isSubmitting ? 'Saving…' : 'Save product' }}
+        </button>
+        <button class="btn btn-outline-secondary" type="button" (click)="cancel()" [disabled]="isSubmitting">
+          Cancel
+        </button>
+      </div>
+    </form>
+  }
+</div>
+
+<simple-notifications
+  [options]="{ position: ['top', 'center'], maxStack: 1 }"
+></simple-notifications>

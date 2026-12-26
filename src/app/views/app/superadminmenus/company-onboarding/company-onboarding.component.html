@@ -1,0 +1,628 @@
+<div class="col-12">
+  <app-heading title="Company Onboarding"></app-heading>
+  <app-breadcrumb></app-breadcrumb>
+  <div class="separator mb-4"></div>
+</div>
+
+<main class="onboarding-page">
+  <div *ngIf="loading" class="onboarding-state" role="status">
+    <span class="loading-indicator" aria-hidden="true"></span>
+    Loading products, companies and reference data…
+  </div>
+  <div *ngIf="errorMessage" class="onboarding-alert onboarding-alert-error" role="alert">
+    {{ errorMessage }}
+  </div>
+  <div *ngIf="locationError" class="onboarding-alert onboarding-alert-warning" role="status">
+    Location options could not be fully loaded: {{ locationError }}
+  </div>
+  <div *ngIf="successMessage" class="onboarding-alert onboarding-alert-success" role="status">
+    <strong>{{ successMessage }}</strong>
+    <span>
+      Company ID {{ activatedCompanyMasterID }} is active. The initial password was not returned.
+    </span>
+  </div>
+
+  <header class="onboarding-hero">
+    <div>
+      <span class="eyebrow">PLATFORM ADMINISTRATION</span>
+      <h1>Set up a company</h1>
+      <p>Configure company access, product entitlements and subscription in one secure workflow.</p>
+    </div>
+    <div class="mode-control">
+      <label for="onboardingMode">Setup action</label>
+      <select
+        id="onboardingMode"
+        class="form-control"
+        [(ngModel)]="mode"
+        name="mode"
+        (ngModelChange)="onModeChange()"
+      >
+        <option value="new">Create a new company</option>
+        <option value="recovery">Complete an existing company</option>
+      </select>
+    </div>
+  </header>
+
+  <fieldset [disabled]="loading || submitting || !!successMessage">
+    <section class="onboarding-card" aria-labelledby="company-information-title">
+      <div class="section-heading">
+        <span class="section-index">A</span>
+        <div>
+          <h2 id="company-information-title">Company information</h2>
+          <p>Company identity, classification and registered location.</p>
+        </div>
+      </div>
+
+      <div *ngIf="mode === 'recovery'" class="recovery-picker">
+        <div class="field">
+          <label for="companySearch">Find an existing company</label>
+          <input
+            id="companySearch"
+            class="form-control"
+            type="search"
+            [(ngModel)]="companySearch"
+            name="companySearch"
+            (ngModelChange)="filterCompanies()"
+            placeholder="Search by company name or ID"
+            autocomplete="off"
+          />
+        </div>
+        <div class="field">
+          <label for="companyMasterID">Company <span class="required-mark">*</span></label>
+          <select
+            id="companyMasterID"
+            class="form-control"
+            [(ngModel)]="companyMasterID"
+            name="companyMasterID"
+            (ngModelChange)="selectExistingCompany()"
+            required
+          >
+            <option [ngValue]="null">Select a company</option>
+            <option
+              *ngFor="let existingCompany of filteredCompanies"
+              [ngValue]="existingCompany.companyMasterID"
+              [disabled]="!isCompanyActive(existingCompany)"
+            >
+              {{ existingCompany.companyName }} — ID {{ existingCompany.companyMasterID }}
+              ({{ isCompanyActive(existingCompany) ? 'Active' : 'Inactive' }})
+            </option>
+          </select>
+          <small class="field-error" *ngIf="fieldErrors.companyMasterID">
+            {{ fieldErrors.companyMasterID }}
+          </small>
+          <small class="field-hint" *ngIf="!filteredCompanyCount">
+            No companies match that search. Adjust the search or clear it.
+          </small>
+        </div>
+      </div>
+
+      <div *ngIf="mode === 'recovery' && selectedCompany" class="company-status-strip">
+        <span>
+          <strong>Company ID</strong>
+          {{ selectedCompany.companyMasterID }}
+        </span>
+        <span>
+          <strong>Setup</strong>
+          {{ selectedCompany.setupStatus }}
+        </span>
+        <span>
+          <strong>Administrator</strong>
+          {{ selectedCompany.hasAdmin ? 'Linked' : 'Not linked' }}
+        </span>
+        <span>
+          <strong>Tenant roles</strong>
+          {{ selectedCompany.hasAdminRole && selectedCompany.hasEmployeeRole ? 'Ready' : 'Incomplete' }}
+        </span>
+        <span>
+          <strong>Subscription</strong>
+          {{ selectedCompany.subscription ? 'Active subscription exists' : 'Not configured' }}
+        </span>
+      </div>
+
+      <div *ngIf="mode === 'new'" class="form-grid">
+        <div class="field">
+          <label for="companyName">Company name <span class="required-mark">*</span></label>
+          <input
+            id="companyName"
+            class="form-control"
+            [(ngModel)]="company.companyName"
+            name="companyName"
+            maxlength="150"
+            required
+          />
+          <small class="field-error" *ngIf="fieldErrors.companyName">{{ fieldErrors.companyName }}</small>
+        </div>
+        <div class="field">
+          <label for="companyTypeid">Company type / industry <span class="required-mark">*</span></label>
+          <select
+            id="companyTypeid"
+            class="form-control"
+            [(ngModel)]="company.companyTypeid"
+            name="companyTypeid"
+            required
+          >
+            <option value="">Select a company type</option>
+            <option *ngFor="let type of options.companyTypes" [ngValue]="type.companyTypeID">
+              {{ type.companyTypename }}
+            </option>
+          </select>
+          <small class="field-error" *ngIf="fieldErrors.companyTypeid">
+            {{ fieldErrors.companyTypeid }}
+          </small>
+        </div>
+        <div class="field">
+          <label for="companyStage">Company stage</label>
+          <select
+            id="companyStage"
+            class="form-control"
+            [(ngModel)]="company.CompanyServiceStatusID"
+            name="companyStage"
+          >
+            <option value="">Select a stage (optional)</option>
+            <option *ngFor="let stage of options.stages" [ngValue]="stage.CompanyServiceStatusID">
+              {{ stage.CompanyServiceStatusName }}
+            </option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="companyEmail">Company email</label>
+          <input
+            id="companyEmail"
+            class="form-control"
+            type="email"
+            [(ngModel)]="company.companyEmail"
+            name="companyEmail"
+            autocomplete="email"
+          />
+          <small class="field-error" *ngIf="fieldErrors.companyEmail">
+            {{ fieldErrors.companyEmail }}
+          </small>
+        </div>
+        <div class="field">
+          <label for="companyWebsite">Website</label>
+          <input
+            id="companyWebsite"
+            class="form-control"
+            type="url"
+            [(ngModel)]="company.companyWebsite"
+            name="companyWebsite"
+          />
+        </div>
+        <div class="field field-wide">
+          <label for="companyAddress">Registered address <span class="required-mark">*</span></label>
+          <input
+            id="companyAddress"
+            class="form-control"
+            [(ngModel)]="company.companyAddress"
+            name="companyAddress"
+            required
+          />
+          <small class="field-error" *ngIf="fieldErrors.companyAddress">
+            {{ fieldErrors.companyAddress }}
+          </small>
+        </div>
+        <div class="field">
+          <label for="country">Country</label>
+          <select
+            id="country"
+            class="form-control"
+            [(ngModel)]="company.countryMasterID"
+            name="countryMasterID"
+            (ngModelChange)="onCountryChange()"
+          >
+            <option value="">Select a country</option>
+            <option *ngFor="let country of countries" [ngValue]="country.countryMasterID">
+              {{ country.countryName }}
+            </option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="state">State / province</label>
+          <select
+            id="state"
+            class="form-control"
+            [(ngModel)]="company.stateMasterID"
+            name="stateMasterID"
+            (ngModelChange)="onStateChange()"
+            [disabled]="!company.countryMasterID || locationLoading"
+          >
+            <option value="">Select a state</option>
+            <option *ngFor="let state of states" [ngValue]="state.stateMasterID">
+              {{ state.stateName }}
+            </option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="city">City</label>
+          <select
+            id="city"
+            class="form-control"
+            [(ngModel)]="company.cityMasterID"
+            name="cityMasterID"
+            [disabled]="!company.stateMasterID || locationLoading"
+          >
+            <option value="">Select a city</option>
+            <option *ngFor="let city of cities" [ngValue]="city.cityMasterID">
+              {{ city.cityName }}
+            </option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="companyContact">Primary contact</label>
+          <input
+            id="companyContact"
+            class="form-control"
+            [(ngModel)]="company.cpName"
+            name="cpName"
+          />
+        </div>
+        <div class="field">
+          <label for="companyContactMobile">Contact mobile</label>
+          <input
+            id="companyContactMobile"
+            class="form-control"
+            type="tel"
+            [(ngModel)]="company.cpMobileNo"
+            name="cpMobileNo"
+          />
+        </div>
+        <div class="field">
+          <label for="companyContactEmail">Contact email</label>
+          <input
+            id="companyContactEmail"
+            class="form-control"
+            type="email"
+            [(ngModel)]="company.cpEmail"
+            name="cpEmail"
+          />
+        </div>
+        <div class="field">
+          <label for="ownerName">Owner name</label>
+          <input id="ownerName" class="form-control" [(ngModel)]="company.ownerName" name="ownerName" />
+        </div>
+        <div class="field">
+          <label for="panNumber">PAN</label>
+          <input id="panNumber" class="form-control" [(ngModel)]="company.panNumber" name="panNumber" />
+        </div>
+        <div class="field">
+          <label for="tanNumber">TAN</label>
+          <input id="tanNumber" class="form-control" [(ngModel)]="company.tanNumber" name="tanNumber" />
+        </div>
+        <div class="field">
+          <label for="cinNumber">CIN</label>
+          <input id="cinNumber" class="form-control" [(ngModel)]="company.cinNumber" name="cinNumber" />
+        </div>
+      </div>
+
+      <div *ngIf="mode === 'recovery' && selectedCompany" class="existing-company-details">
+        <div><strong>{{ company.companyName }}</strong><span>Company name</span></div>
+        <div><strong>{{ company.companyAddress || 'Not provided' }}</strong><span>Address</span></div>
+        <div><strong>{{ company.companyEmail || 'Not provided' }}</strong><span>Company email</span></div>
+        <div><strong>{{ company.companyWebsite || 'Not provided' }}</strong><span>Website</span></div>
+        <div><strong>{{ company.cityMasterID || 'Not provided' }}</strong><span>Saved city ID</span></div>
+        <p>Existing company information is preserved during recovery.</p>
+      </div>
+    </section>
+
+    <section class="onboarding-card" aria-labelledby="admin-title">
+      <div class="section-heading">
+        <span class="section-index">B</span>
+        <div>
+          <h2 id="admin-title">Company administrator</h2>
+          <p>Tenant administrators use standard company-scoped access.</p>
+        </div>
+      </div>
+
+      <div *ngIf="needsFirstAdmin" class="form-grid">
+        <div class="field">
+          <label for="adminFirstName">First name <span class="required-mark">*</span></label>
+          <input
+            id="adminFirstName"
+            class="form-control"
+            [(ngModel)]="firstAdmin.firstName"
+            name="adminFirstName"
+            autocomplete="given-name"
+            required
+          />
+          <small class="field-error" *ngIf="fieldErrors.firstName">{{ fieldErrors.firstName }}</small>
+        </div>
+        <div class="field">
+          <label for="adminMiddleName">Middle name</label>
+          <input id="adminMiddleName" class="form-control" [(ngModel)]="firstAdmin.middleName" name="adminMiddleName" />
+        </div>
+        <div class="field">
+          <label for="adminLastName">Last name <span class="required-mark">*</span></label>
+          <input
+            id="adminLastName"
+            class="form-control"
+            [(ngModel)]="firstAdmin.lastName"
+            name="adminLastName"
+            autocomplete="family-name"
+            required
+          />
+          <small class="field-error" *ngIf="fieldErrors.lastName">{{ fieldErrors.lastName }}</small>
+        </div>
+        <div class="field">
+          <label for="adminMobile">Mobile number <span class="required-mark">*</span></label>
+          <input
+            id="adminMobile"
+            class="form-control"
+            type="tel"
+            [(ngModel)]="firstAdmin.userNumber"
+            name="adminMobile"
+            autocomplete="tel"
+            required
+          />
+          <small class="field-error" *ngIf="fieldErrors.userNumber">{{ fieldErrors.userNumber }}</small>
+        </div>
+        <div class="field">
+          <label for="adminEmail">Email</label>
+          <input
+            id="adminEmail"
+            class="form-control"
+            type="email"
+            [(ngModel)]="firstAdmin.email"
+            name="adminEmail"
+            autocomplete="email"
+          />
+          <small class="field-error" *ngIf="fieldErrors.adminEmail">{{ fieldErrors.adminEmail }}</small>
+        </div>
+        <div class="field">
+          <label for="adminPassword">Initial password <span class="required-mark">*</span></label>
+          <input
+            id="adminPassword"
+            class="form-control"
+            type="password"
+            [(ngModel)]="firstAdmin.password"
+            name="adminPassword"
+            maxlength="128"
+            autocomplete="new-password"
+            required
+          />
+          <small class="field-hint">Required for a new administrator. No minimum length.</small>
+          <small class="field-error" *ngIf="fieldErrors.password">{{ fieldErrors.password }}</small>
+        </div>
+        <div class="field">
+          <label for="confirmPassword">Confirm password <span class="required-mark">*</span></label>
+          <input
+            id="confirmPassword"
+            class="form-control"
+            type="password"
+            [(ngModel)]="confirmPassword"
+            name="confirmPassword"
+            maxlength="128"
+            autocomplete="new-password"
+            required
+          />
+          <small class="field-error" *ngIf="fieldErrors.confirmPassword">
+            {{ fieldErrors.confirmPassword }}
+          </small>
+        </div>
+      </div>
+      <div *ngIf="!needsFirstAdmin" class="inline-note">
+        An active Company Admin is already linked to this company. Recovery will preserve that user
+        and will not request or change a password.
+      </div>
+    </section>
+
+    <section class="onboarding-card" aria-labelledby="subscription-title">
+      <div class="section-heading">
+        <span class="section-index">C</span>
+        <div>
+          <h2 id="subscription-title">Product and subscription</h2>
+          <p>Choose an active product, then set the subscription period and tenant limits.</p>
+        </div>
+      </div>
+      <div class="form-grid">
+        <div class="field field-wide">
+          <label for="productPlan">Available product / plan <span class="required-mark">*</span></label>
+          <select
+            id="productPlan"
+            class="form-control"
+            [(ngModel)]="productMasterID"
+            (ngModelChange)="onProductChange()"
+            name="productMasterID"
+            required
+          >
+            <option [ngValue]="null">Select an active product</option>
+            <option *ngFor="let product of options.products" [ngValue]="product.productMasterID">
+              {{ product.productName }} · {{ product.productCode }}
+            </option>
+          </select>
+          <small class="field-error" *ngIf="fieldErrors.productMasterID">
+            {{ fieldErrors.productMasterID }}
+          </small>
+        </div>
+        <div class="field">
+          <label for="startDate">Subscription start <span class="required-mark">*</span></label>
+          <input
+            id="startDate"
+            class="form-control"
+            type="date"
+            [(ngModel)]="startDate"
+            name="startDate"
+            required
+          />
+        </div>
+        <div class="field">
+          <label for="endDate">Subscription end <span class="required-mark">*</span></label>
+          <input
+            id="endDate"
+            class="form-control"
+            type="date"
+            [(ngModel)]="endDate"
+            name="endDate"
+            required
+          />
+          <small class="field-error" *ngIf="fieldErrors.endDate">{{ fieldErrors.endDate }}</small>
+        </div>
+        <div class="field">
+          <label for="totalUser">User limit <span class="required-mark">*</span></label>
+          <input
+            id="totalUser"
+            class="form-control"
+            type="number"
+            min="0"
+            [max]="selectedProduct?.totalUser"
+            [(ngModel)]="totalUser"
+            name="totalUser"
+            required
+          />
+        </div>
+        <div class="field">
+          <label for="totalTracking">Tracking limit <span class="required-mark">*</span></label>
+          <input
+            id="totalTracking"
+            class="form-control"
+            type="number"
+            min="0"
+            [max]="selectedProduct?.totalTracking"
+            [(ngModel)]="totalTracking"
+            name="totalTracking"
+            required
+          />
+        </div>
+      </div>
+      <div class="plan-summary" *ngIf="selectedProduct">
+        <span><strong>Plan maximums</strong> {{ selectedProduct.totalUser }} users · {{ selectedProduct.totalTracking }} tracking</span>
+        <span><strong>Status</strong> Active when onboarding commits</span>
+      </div>
+      <small class="field-error" *ngIf="fieldErrors.limits">{{ fieldErrors.limits }}</small>
+    </section>
+
+    <section class="onboarding-card" aria-labelledby="modules-title">
+      <div class="section-heading">
+        <span class="section-index">D</span>
+        <div>
+          <h2 id="modules-title">Modules and features</h2>
+          <p>Options below are loaded from active ProductPermission records for this product.</p>
+        </div>
+      </div>
+      <div *ngIf="selectedProduct?.modules?.length" class="module-grid">
+        <label class="module-option" *ngFor="let module of selectedProduct.modules">
+          <input
+            type="checkbox"
+            [checked]="isModuleSelected(module.formMasterID)"
+            (change)="toggleModule(module.formMasterID, $any($event.target).checked)"
+          />
+          <span>
+            <strong>{{ module.formName || module.description || 'Module ' + module.formMasterID }}</strong>
+            <small>{{ module.operationIDs.length }} permitted operation(s)</small>
+          </span>
+          <span class="module-state" [class.enabled]="isModuleSelected(module.formMasterID)">
+            {{ isModuleSelected(module.formMasterID) ? 'Enabled' : 'Disabled' }}
+          </span>
+        </label>
+      </div>
+      <div *ngIf="!selectedProduct" class="empty-state">Select a product to view its entitled modules.</div>
+      <div *ngIf="selectedProduct && !selectedProduct.modules?.length" class="empty-state">
+        This product has no active module permissions.
+      </div>
+    </section>
+
+    <section class="onboarding-card" aria-labelledby="configuration-title">
+      <div class="section-heading">
+        <span class="section-index">E</span>
+        <div>
+          <h2 id="configuration-title">Optional configuration</h2>
+          <p>Set only company-level preferences that are known at onboarding.</p>
+        </div>
+      </div>
+      <details class="configuration-details">
+        <summary>Configure optional company preferences</summary>
+        <p class="field-hint">
+          Payroll, leave, shifts, departments, branches and holidays are not created automatically.
+        </p>
+        <div *ngIf="mode === 'new'" class="form-grid">
+          <div class="field">
+            <label for="employeeCodeType">Employee code mode</label>
+            <select
+              id="employeeCodeType"
+              class="form-control"
+              [(ngModel)]="operationalConfiguration.employeeCodeType"
+              name="employeeCodeType"
+            >
+              <option value="">Use tenant default</option>
+              <option value="pattern">Pattern</option>
+              <option value="manual">Manual</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="employeeCodePattern">Employee code pattern</label>
+            <input
+              id="employeeCodePattern"
+              class="form-control"
+              [(ngModel)]="operationalConfiguration.employeeCodePattern"
+              name="employeeCodePattern"
+              [disabled]="operationalConfiguration.employeeCodeType !== 'pattern'"
+            />
+          </div>
+          <div class="field">
+            <label for="expenseDatePicker">Expense date picker</label>
+            <input
+              id="expenseDatePicker"
+              class="form-control"
+              [(ngModel)]="operationalConfiguration.expenseDatePicker"
+              name="expenseDatePicker"
+            />
+          </div>
+          <div class="field">
+            <label for="setUpTime">Setup time (minutes)</label>
+            <input
+              id="setUpTime"
+              class="form-control"
+              type="number"
+              min="0"
+              [(ngModel)]="operationalConfiguration.setUpTime"
+              name="setUpTime"
+            />
+          </div>
+          <label class="checkbox-option">
+            <input
+              type="checkbox"
+              [(ngModel)]="operationalConfiguration.tdsdeduction"
+              name="tdsdeduction"
+            />
+            Enable TDS deduction
+          </label>
+        </div>
+      </details>
+    </section>
+
+    <section class="onboarding-card review-card" aria-labelledby="review-title">
+      <div class="section-heading">
+        <span class="section-index">F</span>
+        <div>
+          <h2 id="review-title">Review and activate</h2>
+          <p>Confirm the company, administrator, entitlements and subscription before committing.</p>
+        </div>
+      </div>
+      <div class="review-grid">
+        <div><span>Action</span><strong>{{ mode === 'new' ? 'Create company' : 'Complete existing setup' }}</strong></div>
+        <div><span>Company</span><strong>{{ mode === 'new' ? (company.companyName || 'Not entered') : (selectedCompany?.companyName || 'Select a company') }}</strong></div>
+        <div><span>Company ID</span><strong>{{ mode === 'new' ? 'Assigned on activation' : (selectedCompany?.companyMasterID || '—') }}</strong></div>
+        <div><span>Administrator</span><strong>{{ needsFirstAdmin ? ((firstAdmin.firstName || 'New') + ' ' + (firstAdmin.lastName || 'admin')) : 'Existing administrator preserved' }}</strong></div>
+        <div><span>Product</span><strong>{{ selectedProduct?.productName || 'Not selected' }}</strong></div>
+        <div><span>Subscription status</span><strong>Active on successful activation</strong></div>
+        <div><span>Period</span><strong>{{ startDate || '—' }} to {{ endDate || '—' }}</strong></div>
+        <div><span>Limits</span><strong>{{ totalUser ?? '—' }} users · {{ totalTracking ?? '—' }} tracking</strong></div>
+        <div><span>Features</span><strong>{{ selectedModuleIDs.length }} enabled / {{ selectedProduct?.modules?.length || 0 }} entitled</strong></div>
+      </div>
+      <div class="review-actions">
+        <span *ngIf="submitting" class="submission-state" role="status">
+          <span class="loading-indicator" aria-hidden="true"></span>
+          Saving company setup…
+        </span>
+        <button
+          type="button"
+          class="btn btn-primary activation-button"
+          [disabled]="submitting || loading"
+          (click)="activate()"
+        >
+          {{ submitting ? 'Activating…' : 'Confirm and activate' }}
+        </button>
+      </div>
+      <p class="security-note">Activation succeeds only after the backend transaction commits.</p>
+    </section>
+  </fieldset>
+</main>

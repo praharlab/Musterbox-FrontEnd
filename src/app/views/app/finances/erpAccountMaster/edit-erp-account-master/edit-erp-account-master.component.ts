@@ -30,6 +30,7 @@ export class EditErpAccountMasterComponent implements OnInit {
   salary: boolean;
   erpaccountmaster: any;
   erpdata1: any;
+  erpDataMessage = '';
   adminRoot = environment.adminRoot;
 
   constructor(
@@ -60,7 +61,10 @@ export class EditErpAccountMasterComponent implements OnInit {
       .callApi(this.constant.GETERP, filterData, 'POST', true, false, true)
       .subscribe((res: any) => {
         if (res.status == 200) {
-          this.erpdata1 = res.data;
+          this.erpdata1 = Array.isArray(res.data) ? res.data : [];
+          this.erpDataMessage = this.erpdata1.length
+            ? ''
+            : res.message || 'No ERP accounts are available for this company.';
           this.spinner.stop();
         }
       });

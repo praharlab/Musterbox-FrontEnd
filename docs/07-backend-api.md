@@ -56,6 +56,43 @@ Naming is inconsistent across the codebase (older resources use lowercase
 `getalldata`, newer ones use camelCase `listRoleMaster`). Always read the constant
 rather than guessing the URL.
 
+### Platform company onboarding
+
+The guided Platform Super Admin screen loads choices from
+`GET companymaster/v1/onboarding/options` and activates via
+`POST companymaster/v1/onboard`. Both endpoints require
+`requirePlatformSuperAdmin` and are listed in the platform provisioning
+allowlist. The options response includes actual company records and setup /
+subscription status for searchable recovery selection.
+
+The activation request contains company details (or an existing
+`companyMasterID` for recovery), first-admin details, `productMasterID`,
+subscription dates and limits, and optional company-level preferences. Product
+modules shown by the screen come from active `ProductPermission` and
+`FormMaster` records; the selected `moduleFormMasterIDs` are checked against
+the product's active entitlement set before permissions are granted. The API validates the product, company type, stage, dates
+and limits, then creates the company (if new), tenant `admin: 0` user,
+company-scoped Admin/Employee roles, role permissions, user-role assignment,
+subscription and audit record in one transaction. Recovery does not create
+another company and is rejected if the company already has an active
+subscription. If a valid tenant Company Admin is already assigned, recovery
+preserves that account and does not request or create another administrator.
+
+The onboarding path deliberately does not seed payroll, leave, shifts,
+departments, branches or holiday defaults. Company-level employee-code, expense
+date, TDS and setup-time preferences can be supplied; tenants can configure
+only the operational masters they require after activation. Passwords are
+hashed server-side and are never returned by the API. A newly created
+administrator requires a non-empty initial password (maximum 128 characters);
+there is no onboarding-only minimum-length rule.
+
+Company activation/deactivation uses
+`POST companymaster/v1/statuschange`. The endpoint is restricted to Platform
+Super Admin, validates the company ID and requested active/inactive status, and
+records a transactional audit entry. The route is explicitly allowed through
+platform token verification; tenant users remain blocked by existing
+authorization middleware.
+
 ### The bulk-import pipeline
 
 Masters that accept Excel upload expose a five-step family:

@@ -33,6 +33,8 @@ export class SidebarComponent implements OnInit, OnDestroy {
   currentUser = null;
   usertype: any;
   formdata: any = [];
+  permissionLoadError = '';
+  permissionEmptyMessage = '';
 
   constructor(
     private router: Router,
@@ -93,21 +95,33 @@ export class SidebarComponent implements OnInit, OnDestroy {
     this.spinner.startLoader('loader-02');
     this.usertype = +localStorage.getItem('usertype');
     if (this.usertype != 2 && this.usertype != 3 && this.usertype != 4) {
-      let body = {
+      const body = {
         userMasterID: localStorage.getItem('id'),
       };
-      this.menuItems = getMenu();
       this.api
         .callApi(this.constant.GETPERMISSION, body, 'POST', true, false, true)
-        .subscribe((res: any) => {
-          // Guard the payload: formdata.some()/.find() below would throw on a
-          // null/undefined response, which aborts the whole menu build and
-          // leaves the drawer empty.
-          const formdata = Array.isArray(res && res.data) ? res.data : [];
-          this.spinner.stopLoader('loader-02');
-          if (res.status == 200) {
+        .subscribe({
+          next: (res: any) => {
+            this.spinner.stopLoader('loader-02');
+            if (!res || res.status !== 200 || !Array.isArray(res.data)) {
+              this.permissionLoadError =
+                res && res.message
+                  ? res.message
+                  : 'Unable to load your menu permissions. Please refresh and try again.';
+              return;
+            }
 
-            let menu = this.menuItems
+            const formdata = res.data;
+            const permittedMenus = getMenu() || [];
+            this.menuItems = permittedMenus;
+            if (!formdata.length) {
+              this.menuItems = [];
+              this.permissionEmptyMessage =
+                res.message ||
+                'No application modules are currently assigned to your company.';
+              return;
+            }
+            const menu = permittedMenus
               .filter(menu => {
                 if (menu.subs) {
                   menu.subs = menu.subs
@@ -129,64 +143,61 @@ export class SidebarComponent implements OnInit, OnDestroy {
                 return !!matchedForm;
               });
             this.menuItems = menu;
-          }
-        },
-        () => {
-          // Permission lookup failed. Keep the unfiltered menu rather than
-          // leaving the user with no navigation at all, and always release the
-          // loader that blurs the sidebar.
-          this.spinner.stopLoader('loader-02');
-        });
-    } else {
-      if (this.usertype == 2) {
-        this.platformPostLogin.load().subscribe({
-          next: (response) => {
-            this.menuItems = this.platformPostLogin.toMenuItems(response);
-            this.spinner.stopLoader('loader-02');
+            if (!menu.length) {
+              this.permissionEmptyMessage =
+                'Your permissions do not match any available application menu.';
+            }
           },
           error: (error) => {
-            console.error('Platform navigation could not be loaded.', error);
+            console.error('Tenant menu permissions could not be loaded.', error);
             this.menuItems = [];
+            this.permissionLoadError =
+              'Unable to load your menu permissions. Please refresh and try again.';
             this.spinner.stopLoader('loader-02');
           },
         });
-      } else if (this.usertype == 3) {
-        this.menuItems = [
-          {
-            icon: 'assets/menuIcons/dashboardIcon.svg',
-            label: 'menu.dashboards',
-            menu: 'VisitPurpose',
-            to: `${this.adminRoot}/dashboards/default`,
-          },
-          {
-            icon: 'assets/menuIcons/companyIcon.svg',
-            label: 'Company',
-            menu: 'Company',
-            to: `${this.adminRoot}/masters/company_master`,
-            // roles: [UserRole.Admin],
-          },
-        ];
-      }
-      else if (this.usertype == 4) {
-        this.menuItems = [
-          // {
-          //   icon: 'assets/menuIcons/dashboardIcon.svg',
-          //   label: 'menu.dashboards',
-          //   menu: 'VisitPurpose',
-          //   to: `${this.adminRoot}/dashboards/default`,
-          // },
-          {
-            icon: 'assets/menuIcons/companyIcon.svg',
-            label: 'Company',
-            menu: 'Company',
-            to: `${this.adminRoot}/masters/company_master`,
-            // roles: [UserRole.Admin],
-          },
-        ];
-      }
+    } else if (this.usertype == 2) {
+      this.platformPostLogin.load().subscribe({
+        next: (response) => {
+          this.menuItems = this.platformPostLogin.toMenuItems(response);
+          this.spinner.stopLoader('loader-02');
+        },
+        error: (error) => {
+          console.error('Platform navigation could not be loaded.', error);
+          this.menuItems = [];
+          this.spinner.stopLoader('loader-02');
+        },
+      });
+    } else if (this.usertype == 3) {
+      this.menuItems = [
+        {
+          icon: 'assets/menuIcons/dashboardIcon.svg',
+          label: 'menu.dashboards',
+          menu: 'VisitPurpose',
+          to: `${this.adminRoot}/dashboards/default`,
+        },
+        {
+          icon: 'assets/menuIcons/companyIcon.svg',
+          label: 'Company',
+          menu: 'Company',
+          to: `${this.adminRoot}/masters/company_master`,
+        },
+      ];
+      this.spinner.stopLoader('loader-02');
+    } else if (this.usertype == 4) {
+      this.menuItems = [
+        {
+          icon: 'assets/menuIcons/companyIcon.svg',
+          label: 'Company',
+          menu: 'Company',
+          to: `${this.adminRoot}/masters/company_master`,
+        },
+      ];
+      this.spinner.stopLoader('loader-02');
+    } else {
+      this.permissionLoadError = 'Unable to identify the signed-in user type.';
+      this.spinner.stopLoader('loader-02');
     }
-
-    this.spinner.stopLoader('loader-02');
 
     setTimeout(() => {
       this.selectMenu();

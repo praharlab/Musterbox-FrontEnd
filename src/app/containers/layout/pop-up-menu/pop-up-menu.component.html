@@ -49,6 +49,9 @@
         </div>
       </div>
       <div class="modal-body">
+        @if (permissionLoadError) {
+          <div class="text-muted small" role="status">{{ permissionLoadError }}</div>
+        }
         <perfect-scrollbar class="scroll" [config]="{ suppressScrollX: true, wheelPropagation: false }">
           <ul class="list-unstyled d-flex flex-wrap mt20">
             @for (item of filteredMenuItems(menuItems); track item) {

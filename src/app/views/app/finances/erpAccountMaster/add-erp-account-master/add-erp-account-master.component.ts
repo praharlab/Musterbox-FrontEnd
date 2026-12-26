@@ -29,6 +29,7 @@ export class AddErpAccountMasterComponent implements OnInit {
   user: any;
   salary: boolean;
   erpdata1: any;
+  erpDataMessage = '';
   adminRoot = environment.adminRoot;
 
   constructor(
@@ -59,7 +60,10 @@ export class AddErpAccountMasterComponent implements OnInit {
       .subscribe(
         (res: any) => {
           if (res.status === 200) {
-            this.erpdata1 = res.data;
+            this.erpdata1 = Array.isArray(res.data) ? res.data : [];
+            this.erpDataMessage = this.erpdata1.length
+              ? ''
+              : res.message || 'No ERP accounts are available for this company.';
             this.spinner.stop();
           } else {
             // Handle non-success HTTP status

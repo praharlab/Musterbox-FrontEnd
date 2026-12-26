@@ -14,6 +14,8 @@ import { environment } from 'src/environments/environment';
 export class MasterComponent implements OnInit {
   formdata: any = [];
   visible: Boolean = false;
+  permissionLoadError = '';
+  permissionEmptyMessage = '';
   OrgArray: any = [];
   PayrollArray: any = [];
   MyFinancesArray: any = [];
@@ -24,6 +26,19 @@ export class MasterComponent implements OnInit {
   jobArray: any = [];
 
   adminRoot = environment.adminRoot;
+
+  get hasVisibleSections(): boolean {
+    return [
+      this.OrgArray,
+      this.PayrollArray,
+      this.MyFinancesArray,
+      this.VisitMainArray,
+      this.AssetMasterArray,
+      this.GatePassArray,
+      this.TaskStagesArray,
+      this.jobArray,
+    ].some((items) => this.hasAnyPermission(items));
+  }
 
   constructor(
     private spinner: NgxUiLoaderService,
@@ -38,12 +53,37 @@ export class MasterComponent implements OnInit {
     };
     this.api
       .callApi(this.constant.GETPERMISSION, body, 'POST', true, false, true)
-      .subscribe((res: any) => {
-        if (res.status == 200) {
+      .subscribe({
+        next: (res: any) => {
+          if (
+            !res ||
+            res.status !== 200 ||
+            !Array.isArray(res.master)
+          ) {
+            this.permissionLoadError =
+              (res && res.message) ||
+              'Unable to load your master menu permissions. Please refresh and try again.';
+            this.spinner.stop('oninit');
+            return;
+          }
+
           this.formdata = res.master;
           this.visible = true;
+          if (!this.hasVisibleSections) {
+            this.permissionEmptyMessage = this.formdata.length
+              ? 'Your role has no enabled master menu items.'
+              : res.message ||
+                'No master menu permissions are currently assigned to your company.';
+          }
           this.spinner.stop('oninit');
-        }
+        },
+        error: (error: any) => {
+          this.permissionLoadError =
+            (error && error.error && error.error.message) ||
+            (error && error.message) ||
+            'Unable to load your master menu permissions. Please refresh and try again.';
+          this.spinner.stop('oninit');
+        },
       });
 
     this.OrgArray = [
@@ -503,5 +543,9 @@ export class MasterComponent implements OnInit {
         menu: 'JobRoleType',
       },
     ];
+  }
+
+  hasAnyPermission(items: any[]): boolean {
+    return items.some((item) => this.formdata.includes(item.menu));
   }
 }

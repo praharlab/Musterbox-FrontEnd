@@ -5,6 +5,10 @@
   <div class="card-body">
     <h5 class="mb-4">Edit Erp Account Master</h5>
 
+    @if (erpDataMessage) {
+      <div class="alert alert-info" role="status">{{ erpDataMessage }}</div>
+    }
+
     @if (erpaccountmaster) {
       <form #editerpaccountmaster="ngForm" novalidate (ngSubmit)="onSubmit()" >
         <div class="row">

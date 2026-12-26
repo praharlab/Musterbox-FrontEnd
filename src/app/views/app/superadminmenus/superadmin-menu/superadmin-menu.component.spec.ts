@@ -10,14 +10,20 @@ describe('SuperadminMenuComponent', () => {
   const menuItems = [
     {
       icon: 'company.svg',
-      label: 'Company onboarding',
-      menu: 'Company',
+      label: 'Companies',
+      menu: 'Companies',
       to: '/app/masters/company_master',
     },
     {
+      icon: 'company.svg',
+      label: 'Company onboarding',
+      menu: 'Company onboarding',
+      to: '/app/superadminmenus/company_onboarding',
+    },
+    {
       icon: 'plans.svg',
-      label: 'Product plans',
-      menu: 'Product plans',
+      label: 'Products & Plans',
+      menu: 'Products & Plans',
       to: '/app/superadminmenus/product_master',
     },
     {
@@ -48,13 +54,18 @@ describe('SuperadminMenuComponent', () => {
                   },
                   navigation: [
                     {
+                      key: 'company-management',
+                      label: 'Companies',
+                      permissions: ['POST /companymaster/v1/getalldata'],
+                    },
+                    {
                       key: 'company-onboarding',
                       label: 'Company onboarding',
                       permissions: ['POST /companymaster/v1/add'],
                     },
                     {
                       key: 'product-plans',
-                      label: 'Product plans',
+                      label: 'Products & Plans',
                       permissions: ['POST /productmaster/v1/add'],
                     },
                     {
@@ -86,13 +97,14 @@ describe('SuperadminMenuComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('displays all three provisioning sections from the validated navigation', () => {
+  it('displays active platform sections and module management', () => {
     expect(component.visible).toBeTrue();
     expect(component.mainArray.map((item) => item.label)).toEqual([
+      'Companies',
       'Company onboarding',
-      'Product plans',
+      'Products & Plans',
       'Company subscriptions',
     ]);
-    expect(fixture.nativeElement.querySelectorAll('.card').length).toBe(3);
+    expect(fixture.nativeElement.querySelectorAll('.workspace-card').length).toBe(5);
   });
 });

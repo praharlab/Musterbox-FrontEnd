@@ -39,6 +39,7 @@ import { BnNgTreeModule } from 'src/app/components/bn-ng-tree/bn-ng-tree.module'
 import { AgmDirectionModule } from 'src/app/components/agm/agm.module';
 import { ListSubscriptionPlanAnalytictsComponent } from './list-subscription-plan-analyticts/list-subscription-plan-analyticts.component';
 import { TotalPunchInAllcompanyComponent } from './total-punch-in-allcompany/total-punch-in-allcompany.component';
+import { CompanyOnboardingComponent } from './company-onboarding/company-onboarding.component';
 
 import { ListCompanyProgressComponent } from './company-progress/list-company-progress/list-company-progress.component';
 
@@ -59,6 +60,7 @@ import { EditCompanyTrainingComponent } from './company-Training/edit-company-tr
 
     ListSubscriptionPlanAnalytictsComponent,
     TotalPunchInAllcompanyComponent,
+    CompanyOnboardingComponent,
     ListCompanyProgressComponent,
     ListCompanyTrainingComponent,
     AddCompanyTrainingComponent,

@@ -30,6 +30,7 @@ export class PopUpMenuComponent implements OnInit {
   menuData: IMenuItem[] = [];
   selectedParentMenu = '';
   usertype: any;
+  permissionLoadError = '';
   adminRoot = environment.adminRoot;
   recentMenu: IMenuItem[] = [];
 
@@ -216,21 +217,36 @@ export class PopUpMenuComponent implements OnInit {
 
   getMenuData(){
     this.spinner.startLoader('popupmenu');
+    this.permissionLoadError = '';
+    this.menuItems = [];
+    this.menuData = [];
     // this.openModal()
     this.usertype = +localStorage.getItem('usertype');    
     if (this.usertype != 2 && this.usertype != 3 && this.usertype != 4) {
-      let body = {
+      const body = {
         userMasterID: localStorage.getItem('id'),
       };
-      this.menuItems = getMenu();
       this.api
         .callApi(this.constant.GETPERMISSION, body, 'POST', true, false, true)
-        .subscribe((res: any) => {
-          if (res.status == 200) {
-            let formdata = res.data;
+        .subscribe({
+          next: (res: any) => {
             this.spinner.stopLoader('popupmenu');
+            if (!res || res.status !== 200 || !Array.isArray(res.data)) {
+              this.permissionLoadError =
+                res && res.message
+                  ? res.message
+                  : 'Unable to load your menu permissions. Please refresh and try again.';
+              return;
+            }
 
-            let menu = this.menuItems
+            const formdata = res.data;
+            if (!formdata.length) {
+              this.permissionLoadError =
+                res.message ||
+                'No application modules are currently assigned to your company.';
+              return;
+            }
+            const menu = (getMenu() || [])
               .filter(menu => {
                 if (menu.subs) {
                   menu.subs = menu.subs
@@ -253,7 +269,19 @@ export class PopUpMenuComponent implements OnInit {
               });
             this.menuItems = menu;
             this.menuData = menu;
-          }
+            if (!menu.length) {
+              this.permissionLoadError =
+                'Your permissions do not match any available application menu.';
+            }
+          },
+          error: (error) => {
+            console.error('Tenant menu permissions could not be loaded.', error);
+            this.menuItems = [];
+            this.menuData = [];
+            this.permissionLoadError =
+              'Unable to load your menu permissions. Please refresh and try again.';
+            this.spinner.stopLoader('popupmenu');
+          },
         });
         
     } else {
@@ -262,7 +290,12 @@ export class PopUpMenuComponent implements OnInit {
           next: (response) => {
             this.menuItems = this.platformPostLogin.toMenuItems(response);
             this.menuData = this.menuItems;
-            this.spinner.stopLoader('popupmenu');
+            if (this.usertype === 3 || this.usertype === 4) {
+              this.spinner.stopLoader('popupmenu');
+            } else if (this.usertype !== 2 && this.usertype !== 0) {
+              this.permissionLoadError = 'Unable to identify the signed-in user type.';
+              this.spinner.stopLoader('popupmenu');
+            }
           },
           error: (error) => {
             console.error('Platform navigation could not be loaded.', error);

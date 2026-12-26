@@ -6,6 +6,7 @@ import { Observable, of, throwError } from 'rxjs';
 import { finalize, map, shareReplay, tap } from 'rxjs/operators';
 
 export type PlatformNavigationKey =
+  | 'company-management'
   | 'company-onboarding'
   | 'product-plans'
   | 'company-subscriptions';
@@ -34,16 +35,22 @@ export class PlatformPostLoginService {
   private pendingRequest: Observable<PlatformPostLoginResponse> | null = null;
 
   private readonly menuItems: Record<PlatformNavigationKey, IMenuItem> = {
+    'company-management': {
+      icon: 'assets/menuIcons/companyIcon.svg',
+      label: 'Companies',
+      menu: 'Companies',
+      to: `${environment.adminRoot}/masters/company_master`,
+    },
     'company-onboarding': {
       icon: 'assets/menuIcons/companyIcon.svg',
       label: 'Company onboarding',
-      menu: 'Company',
-      to: `${environment.adminRoot}/company-onboarding`,
+      menu: 'Company onboarding',
+      to: `${environment.adminRoot}/superadminmenus/company_onboarding`,
     },
     'product-plans': {
       icon: 'assets/menuIcons/superAdminIcon.svg',
-      label: 'Product plans',
-      menu: 'Product plans',
+      label: 'Products & Plans',
+      menu: 'Products & Plans',
       to: `${environment.adminRoot}/superadminmenus/product_master`,
     },
     'company-subscriptions': {

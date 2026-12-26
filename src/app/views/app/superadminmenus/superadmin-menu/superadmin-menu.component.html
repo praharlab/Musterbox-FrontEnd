@@ -1,31 +1,62 @@
-<div style="position: relative">
-  <ngx-ui-loader></ngx-ui-loader>
-</div>
 <div class="col-12">
-  <app-heading title="Platform Provisioning Dashboard"></app-heading>
+  <app-heading title="Platform Super Admin"></app-heading>
   <app-breadcrumb></app-breadcrumb>
-  <div class="separator mb-5"></div>
+  <div class="separator mb-4"></div>
 </div>
-@if (visible) {
-  <div>
-    @if (errorMessage) {
-      <div class="alert alert-danger" role="alert">{{ errorMessage }}</div>
-    }
-    <div class="row"></div>
-    <!-- <h1 *ngIf="formdata.includes('VisitMain')">Visit</h1> -->
-    <div class="row">
-      @for (item of mainArray; track item) {
-        <div class="col-md-3" style="margin-bottom: 2%">
-          <div class="card">
-            <div class="card-body d-flex flex-lg-column flex-md-row flex-sm-row flex-column">
-              <div class="price-top-part" style="cursor: pointer" [routerLink]="item.to">
-                <i [class]="item.icon + ' large-icon'"></i>
-                <h5 class="mb-0 font-weight-semibold color-theme-1 mb-4">{{ item.label }}</h5>
-              </div>
-            </div>
-          </div>
-        </div>
-      }
-    </div>
+
+<main class="platform-dashboard" *ngIf="visible">
+  <div *ngIf="errorMessage" class="alert alert-danger" role="alert">
+    {{ errorMessage }}
   </div>
-}
+
+  <header class="dashboard-intro">
+    <div>
+      <span class="dashboard-eyebrow">MUSTERBOX PLATFORM</span>
+      <h1>Administration workspace</h1>
+      <p>Manage company access, onboarding, products and subscriptions.</p>
+    </div>
+    <span class="admin-badge">Platform Super Admin</span>
+  </header>
+
+  <section class="dashboard-section" aria-labelledby="workspace-title">
+    <div class="dashboard-section-heading">
+      <div>
+        <h2 id="workspace-title">Platform operations</h2>
+        <p>Choose an area to continue. Only active platform workflows are shown.</p>
+      </div>
+    </div>
+
+    <div class="workspace-grid">
+      <a
+        *ngFor="let item of mainArray"
+        class="workspace-card"
+        [routerLink]="item.to"
+      >
+        <span class="workspace-icon">
+          <img *ngIf="item.icon" [src]="item.icon" alt="" />
+          <i *ngIf="!item.icon" class="simple-icon-organization"></i>
+        </span>
+        <span class="workspace-copy">
+          <strong>{{ item.label }}</strong>
+          <small>{{ descriptionFor(item) }}</small>
+        </span>
+        <span class="workspace-arrow" aria-hidden="true">→</span>
+      </a>
+
+      <a class="workspace-card" routerLink="/app/superadminmenus/product_master">
+        <span class="workspace-icon">
+          <i class="simple-icon-grid"></i>
+        </span>
+        <span class="workspace-copy">
+          <strong>Modules &amp; Features</strong>
+          <small>Manage ProductPermission entitlements within each product.</small>
+        </span>
+        <span class="workspace-arrow" aria-hidden="true">→</span>
+      </a>
+    </div>
+  </section>
+
+  <footer class="dashboard-footnote">
+    Company operational records remain tenant-scoped and are not available through this workspace.
+  </footer>
+</main>
