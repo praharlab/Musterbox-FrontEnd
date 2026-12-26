@@ -12,9 +12,9 @@ frontend:
     build:
       commands:
         - nvm use "$(<.nvmrc)"
-        - npm run build
+        - npm run build:prod
   artifacts:
-    baseDirectory: dist/musterbox
+    baseDirectory: dist/musterbox-prod
     files:
       - '**/*'
   cache:

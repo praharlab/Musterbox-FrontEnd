@@ -16,7 +16,7 @@ export const environment = {
   appUrl1: 'http://localhost:4200/#/user/submitform/',
   appUrl2: 'http://localhost:4200/#/user/jobPosting/',
   appUrl3: 'http://localhost:4200/#/user/applyJob/',
-  chatUrl: 'http://localhost:3210',
+  chatUrl: 'http://localhost:3000',
   appLoginUrl: 'http://localhost:4200/',
   defaultMenuType: 'menu-default',
   subHiddenBreakpoint: 1440,
