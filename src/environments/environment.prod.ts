@@ -51,7 +51,7 @@ environment = {
 
   apiUrl: 'https://api.musterbox.in/',
   biometricApiUrl: '',
-  chatUrl: 'https://chat.MusterBox.co.in',
+  chatUrl: 'https://api.musterbox.in',
   appUrl: 'https://MusterBox.co.in/#/user/preboarding/',
   appUrl1: 'https://MusterBox.co.in/#/user/submitform/',
   appUrl2: '',
